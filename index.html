@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RootX Cyber Lab – Learn Linux</title>
+<meta name="claude:search" content="RootX Cyber Lab is an interactive Linux learning site in the style of Linux Journey. Readers follow short lessons, practice in a simulated Linux terminal inside the page, and ask an AI tutor questions. Dark theme with electric blue accents, shield-and-padlock branding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#000;--panel:#0b0e14;--line:#1c2433;--text:#e8edf5;--mute:#8c97a8;--blue:#1a7bff;--term:#05080d;--ok:#3ddc97;--bg-glow:#06142b;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f7fb;--panel:#fff;--line:#d5dde9;--text:#0b1220;--mute:#5a6678;--blue:#0b63e0;--term:#0b1220;--ok:#0f9d63;--bg-glow:#e3eeff}}
+:root[data-theme="light"]{--bg:#f4f7fb;--panel:#fff;--line:#d5dde9;--text:#0b1220;--mute:#5a6678;--blue:#0b63e0;--term:#0b1220;--ok:#0f9d63;--bg-glow:#e3eeff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;margin:0;letter-spacing:.01em}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--bg-glow),var(--bg))}
+header svg{width:44px;height:44px;flex:none}
+.brand{font:700 22px "Chakra Petch",sans-serif;line-height:1.1}.brand b{color:var(--blue)}
+.brand small{display:block;font:400 12px Inter,sans-serif;color:var(--mute);letter-spacing:.14em}
+.prog{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}
+.bar{width:120px;height:6px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,460px);min-height:calc(100vh - 75px)}
+nav{border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+nav select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;margin-bottom:6px;min-width:0;flex:none}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:var(--mute);display:flex;gap:10px;align-items:center;font-weight:500}
+nav button:hover{background:var(--panel);color:var(--text)}
+nav button[aria-current=true]{background:var(--panel);color:var(--text);box-shadow:inset 3px 0 var(--blue)}
+nav button:focus-visible,.tabs button:focus-visible,.chip:focus-visible,.next:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+nav .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}nav .done .dot{background:var(--ok);border-color:var(--ok)}
+article{padding:28px clamp(18px,4vw,48px);max-width:760px}
+article h1{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+article .sub{color:var(--mute);margin:0 0 22px}
+article p{max-width:64ch}
+code,.cmd{font-family:"JetBrains Mono",ui-monospace,monospace}
+article code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.9em;color:var(--blue)}
+.try{margin:22px 0;padding:16px;border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--panel);border-radius:8px}
+.try h3{font-size:16px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;cursor:pointer;font:13px "JetBrains Mono",monospace;padding:6px 10px;border-radius:6px;background:var(--term);color:#cfe3ff;border:1px solid var(--line)}
+.chip:hover{border-color:var(--blue)}
+.next{all:unset;cursor:pointer;margin-top:10px;background:var(--blue);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;display:inline-block}
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel);min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:12px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--text);box-shadow:inset 0 -2px var(--blue)}
+.pane{display:none;flex-direction:column;flex:1;min-height:0}.pane.on{display:flex}
+#term{background:var(--term);color:#d5e2f5;font:14px/1.5 "JetBrains Mono",monospace;padding:12px;height:min(70vh,560px);overflow:auto;white-space:pre-wrap;word-break:break-word;cursor:text}
+#term .p{color:var(--ok)}#term .pa{color:var(--blue)}#term .e{color:#ff7a7a}
+.in{display:flex;gap:8px;align-items:baseline}
+#cmd{flex:1;background:none;border:0;color:inherit;font:inherit;outline:0;min-width:0}
+#chat{height:min(58vh,460px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{padding:9px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.m.u{align-self:flex-end;background:var(--blue);color:#fff}.m.a{align-self:flex-start;background:var(--term);color:#d5e2f5;border:1px solid var(--line)}
+.ask{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.ask input{flex:1;min-width:0;background:var(--term);color:#d5e2f5;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.ask button{all:unset;cursor:pointer;background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600}
+.sug{padding:0 12px 10px;display:flex;flex-wrap:wrap;gap:6px}.sug:empty{display:none}
+header{flex-wrap:wrap;row-gap:8px}#dbtn,#mydb,#lo{white-space:nowrap}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}
+ nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}nav button{white-space:nowrap}
+ aside{border-left:0;border-top:1px solid var(--line)}.prog{display:none}}
+.wrap{grid-template-columns:230px minmax(0,1fr)}
+.mn{min-width:0;display:flex;flex-direction:column}
+article{max-width:none;padding:20px clamp(16px,3vw,32px)}
+aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tabs{display:none}.pane{display:flex!important}
+.pane::before{padding:10px 14px;font:700 14px "Chakra Petch",sans-serif;border-bottom:1px solid var(--line);color:var(--mute)}
+#p1::before{content:var(--l1,'Linux machine')}#p2::before{content:var(--l2,'AI assistant')}
+#p1{border-right:1px solid var(--line)}#p1,#p2{height:min(72vh,620px)}
+#term,#chat{flex:1;height:auto;min-height:0}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}aside{grid-template-columns:1fr}#p1{border-right:0}#p1,#p2{height:70vh}}
+header{position:relative;z-index:55}
+#lang{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;width:150px;margin-left:12px;min-width:0}
+#term .kp{color:#4fd1e8;font-weight:600}#term .cd{color:#5aa0ff;font-weight:700}#term .cx{color:#3ddc97;font-weight:700}
+#term{direction:ltr;text-align:left}
+#lang{cursor:pointer;width:auto;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lang:focus-visible{outline:2px solid var(--blue)}
+#lgq{background:var(--term);color:#d5e2f5;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+#lgl{max-height:40vh;overflow:auto;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px}
+#lgl button{all:unset;cursor:pointer;padding:11px 12px;border-bottom:1px solid var(--line)}#lgl button:hover,#lgl button:focus-visible{background:var(--bg-glow)}
+#cml{max-height:55vh;overflow:auto;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px}
+#cml button{all:unset;cursor:pointer;padding:12px;border-bottom:1px solid var(--line)}#cml button:hover,#cml button:focus-visible{background:var(--bg-glow)}#cml p{margin:0;padding:12px;color:var(--mute)}
+#cs{display:block;width:100%;max-width:520px;margin-top:14px;background:var(--term);color:#d5e2f5;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit}
+#cl{display:flex;flex-direction:column;max-width:520px;margin-top:12px;border:1px solid var(--line);border-radius:8px}#cl button{all:unset;cursor:pointer;padding:13px 14px;border-bottom:1px solid var(--line)}#cl button:hover,#cl button:focus-visible{background:var(--panel)}
+#mn{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:6px 10px;color:var(--text)}#mn:focus-visible{outline:2px solid var(--blue)}
+#dr{place-items:stretch start;padding:0;background:rgba(0,0,0,.55);z-index:61}
+#drn{width:min(300px,86vw);height:100%;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px}
+#drn b{font:700 17px "Chakra Petch",sans-serif}#drn small{display:block;color:var(--mute);margin:2px 0 14px}
+#drn button{all:unset;cursor:pointer;padding:13px 12px;border-radius:8px;font-weight:600;color:var(--text)}#drn button:hover,#drn button:focus-visible{background:var(--bg-glow)}
+#drn .sep{height:1px;background:var(--line);margin:8px 0}
+#dash{position:fixed;inset:0;z-index:52;overflow:auto;background:var(--bg);padding:96px clamp(16px,4vw,40px) 40px}
+#dash h2{font-size:28px}#dash h3{font-size:18px;margin:26px 0 8px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kp div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.kp b{display:block;font:700 26px "Chakra Petch",sans-serif}.kp span{color:var(--mute);font-size:13px}
+#dash table{width:100%;border-collapse:collapse;font-size:14px}#dash th,#dash td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}#dash .tw{overflow-x:auto}
+#gb{display:flex;gap:8px;margin-left:12px}#gb button{all:unset;cursor:pointer;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid var(--line);color:var(--text);white-space:nowrap}
+#gb #bs{background:var(--blue);color:#fff;border-color:var(--blue)}#gb button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+#dash .dt{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 18px;border-bottom:1px solid var(--line)}
+#dash .dt button{all:unset;cursor:pointer;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent}#dash .dt button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--text)}#dash .dt button:focus-visible{outline:2px solid var(--blue)}
+#dash .sp{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+#dash .set{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#dash .set label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#dash .set input{width:120px;background:var(--term);color:#d5e2f5;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+#dash .cf{display:grid;gap:10px;max-width:640px;margin:10px 0}#dash .cf label,#dash .up{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#dash .cf input,#dash .cf textarea{background:var(--term);color:#d5e2f5;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;width:100%}#dash .cf textarea{min-height:130px}
+#dbtn{all:unset;cursor:pointer;color:var(--blue);font-weight:600;font-size:13px;margin-left:12px}#dbtn:focus-visible{outline:2px solid var(--blue)}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:20px;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:24px}.card p{margin:0}.card ul{margin:0;padding-left:20px;color:var(--mute)}
+.price{font:700 34px "Chakra Petch",sans-serif}.price small{font-size:14px;color:var(--mute);font-weight:400}
+.lnk{all:unset;cursor:pointer;color:var(--mute);text-align:center;padding:6px}
+.card .next{display:block;text-align:center;margin:0}
+[hidden]{display:none!important}
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+#af{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px}
+#af label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+#af input{background:var(--term);color:#d5e2f5;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit}
+#af input:focus-visible{outline:2px solid var(--blue)}
+#af .next{display:block;text-align:center;margin:0}
+.mt{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mt button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px;color:var(--mute);font-weight:600}
+.mt button[aria-pressed=true]{background:var(--blue);color:#fff}
+#ae{margin:0;color:#ff7a7a;min-height:1.2em;font-size:15px;font-weight:600}
+.note{margin:0;font-size:12px;color:var(--mute)}
+.who{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-left:14px}
+.who button{all:unset;cursor:pointer;color:var(--blue);font-weight:600}
+.who button:focus-visible{outline:2px solid var(--blue)}
+@media (max-width:980px){.who{margin-left:auto!important}}
+/* plain styling: no blue pills, glow or gradients */
+article code{background:none;border:0;padding:0;color:inherit;font-weight:600}
+.try{border-left:1px solid var(--line);background:none}
+.chip{background:none;color:var(--text);border:1px solid var(--line)}.chip:hover{border-color:var(--mute)}
+header{background:var(--bg)}
+nav button[aria-current=true]{box-shadow:none;font-weight:700}
+.bar i{background:var(--text)}
+.tabs button[aria-selected=true]{box-shadow:none}
+.who button,#dbtn,#lgx{color:var(--text)}
+#lgl button:hover,#lgl button:focus-visible,#cml button:hover,#cml button:focus-visible,#drn button:hover,#drn button:focus-visible{background:var(--panel)}
+</style>
+</head>
+<body>
+<div id="auth" hidden><form id="af"><div class="brand">ROOT<b>X</b> CYBER LAB<small>Sign in to save your progress</small></div>
+ <div class="mt"><button type="button" id="m1" aria-pressed="true">Log in</button><button type="button" id="m2" aria-pressed="false">Sign up</button></div>
+ <label>Username or email<input id="au" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+ <label>Password<input id="ap" type="password" autocomplete="current-password"></label>
+ <label id="cl" hidden>Confirm password<input id="ac" type="password" autocomplete="new-password"></label>
+ <p id="ae" role="alert"></p><button class="next" id="as" type="submit">Log in</button>
+ <button type="button" class="lnk" id="ax">← Back</button>
+ <button type="button" class="lnk" id="own">Owner dashboard</button>
+ <p class="note">Your account and progress are saved on this device.</p></form></div>
+<header>
+ <button id="mn" aria-label="Menu" aria-expanded="false" hidden>☰</button>
+ <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 8 14v16c0 15 10 24 24 29 14-5 24-14 24-29V14z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 52C30 44 48 28 56 14" stroke="#1a7bff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="25" y="26" width="14" height="12" rx="2" fill="#fff"/><path d="M28 26v-4a4 4 0 0 1 8 0v4" stroke="#fff" stroke-width="3" fill="none"/></svg>
+ <div class="brand">ROOT<b>X</b> CYBER LAB<small>LEARN · PRACTICE · SECURE</small></div>
+ <div class="prog"><span id="pt">0 of 5 lessons done</span><div class="bar"><i id="pb"></i></div></div>
+ <div class="who" id="wh" hidden><span id="who"></span><button id="mydb" hidden>My dashboard</button><button id="lo" hidden>Log out</button></div>
+ <span id="gb"><button id="bl">Log in</button><button id="bs">Sign up</button></span>
+ <button id="dbtn" hidden>Owner dashboard</button>
+ <button id="lang" type="button" aria-haspopup="dialog" aria-label="Language">English</button><datalist id="lgs"></datalist>
+</header>
+<section id="dash" hidden></section>
+<div class="wrap">
+ <nav id="nav" aria-label="Lessons"></nav>
+ <main class="mn"><article id="lesson"></article>
+ <aside hidden>
+  <div class="tabs" role="tablist">
+   <button role="tab" id="t1" aria-selected="true">Linux machine</button>
+   <button role="tab" id="t2" aria-selected="false">AI assistant</button>
+  </div>
+  <div class="pane on" id="p1">
+   <div id="term" tabindex="-1"><div id="out"></div><div class="kp" id="pl"></div><div class="in"><span class="kp" id="ps">└─$&nbsp;</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal command"></div></div>
+  </div>
+  <div class="pane" id="p2">
+   <div id="chat" aria-live="polite"></div>
+   <div class="sug" id="sug"></div>
+   <div class="ask"><input id="q" placeholder="Ask about this lesson or a command" aria-label="Ask the assistant"><button id="send">Ask</button></div>
+  </div>
+ </aside></main>
+</div>
+<div class="ov" id="pw" hidden role="dialog" aria-modal="true" aria-labelledby="pwt"><div class="card"><h2 id="pwt">Keep going with Pro</h2>
+ <p>You’ve finished the free half of this course. Unlock the rest of it and every other course.</p>
+ <ul><li>Every lesson in every course</li><li>Unlimited Linux machine practice</li><li>Unlimited AI tutor explanations</li></ul>
+ <div class="mt" id="terms"><button type="button" data-t="month" aria-pressed="true">Monthly</button><button type="button" data-t="year" aria-pressed="false">Yearly</button></div>
+ <div class="price" id="pr">$50<small> / month</small></div><p class="note" id="sv"></p>
+ <button class="next" id="buy">Upgrade to Pro: Monthly</button><button class="lnk" id="later">Maybe later</button>
+ <p class="note">Payments are not open yet.</p></div></div>
+<div class="ov" id="lgm" hidden role="dialog" aria-modal="true" aria-label="Choose a language"><div class="card"><h2>Language</h2>
+ <input id="lgq" placeholder="Search" autocomplete="off" spellcheck="false"><div id="lgl"></div>
+ <button class="next" id="lgu" hidden>Use the language I typed</button><button class="lnk" id="lgx">← Back</button></div></div>
+<div class="ov" id="cm" hidden role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="card"><h2 id="cmt">Courses</h2><div id="cml"></div><button class="lnk" id="cmx">← Back</button></div></div>
+<div class="ov" id="dr" hidden><div id="drn" role="menu" aria-label="Menu"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const F=(c,m='644')=>({t:'f',c,m}),D=(c,m='755')=>({t:'d',c,m});
+const HOME=['home','rootx'];let cwd=[...HOME];
+const root=D({home:D({rootx:D({'.bashrc':F('# shell settings\nalias ll="ls -l"\n'),
+ 'readme.txt':F('Welcome to the RootX lab.\nType help to see every command.\n'),
+ Documents:D({'notes.txt':F('Linux is a kernel.\nEverything is a file.\nThe shell reads your commands.\n')}),
+Desktop:D({}),Downloads:D({}),Music:D({}),Pictures:D({}),Projects:D({}),Public:D({}),Templates:D({}),Videos:D({}),
+ lab:D({'targets.txt':F('10.0.0.5  lab-web01 (authorized practice target)\n'),'rules.yar':F('rule demo_ransom_note {\n  strings:\n    $a = "YOUR FILES ARE ENCRYPTED"\n  condition:\n    $a\n}\n'),'sample.bin':F('BIN: YOUR FILES ARE ENCRYPTED, pay at 10.0.0.99:4444\n'),'access.log':F('10.0.0.2 GET /index 200\n10.0.0.9 GET /admin 404\n10.0.0.9 GET /login 404\n10.0.0.2 GET /about 200\n10.0.0.7 POST /login 200\n10.0.0.9 GET /backup 404\n'),'hashes.txt':F('5f4dcc3b5aa765d61d8327deb882cf99\n'),'app.py':F('API_KEY = "AKIAEXAMPLE123456789"\nprint("hello")\n')}),
+ logs:D({'auth.log':F('09:01 sshd: Accepted publickey for rootx\n09:14 sshd: Failed password for root\n09:15 sshd: Failed password for root\n09:40 sudo: rootx ran ls\n'),}),
+ 'deploy.sh':F('#!/bin/bash\necho deploying\n','644')})}),
+ etc:D({hostname:F('cyberlab\n'),'resolv.conf':F('nameserver 10.0.0.1\n')}),tmp:D({})});
+let lessons=[
+{t:'The terminal',s:'Meet the shell',goal:/^whoami/,try:['whoami','hostname','uname -a','date'],
+ h:`<p>Linux is an operating system. You control it by typing commands into a <b>shell</b>. The prompt on the right shows who you are (<code>rootx</code>), the machine (<code>cyberlab</code>) and where you are (<code>~</code> means your home folder).</p><p>Type a command and press Enter. <code>whoami</code> prints your user name.</p>`},
+{t:'Moving around',s:'Directories and paths',goal:/^cd\s+\S/,try:['pwd','ls','ls -a','cd Documents','cd ..','cd /etc'],
+ h:`<p>Files live in a tree that starts at <code>/</code>. <code>pwd</code> shows where you are, <code>ls</code> lists what is here, and <code>cd</code> changes folder.</p><p><code>..</code> means the parent folder and <code>~</code> means home. Hidden files start with a dot and show up with <code>ls -a</code>.</p>`},
+{t:'Files and folders',s:'Create, read, remove',goal:/^mkdir\s+\S/,try:['mkdir projects','touch projects/todo.txt','echo hello > hi.txt','cat hi.txt','cp hi.txt projects/','rm hi.txt'],
+ h:`<p><code>mkdir</code> makes a folder, <code>touch</code> makes an empty file, and <code>echo text &gt; file</code> writes text into a file. <code>cat</code> prints a file, <code>cp</code> copies, <code>mv</code> moves or renames, and <code>rm</code> deletes. There is no recycle bin, so deleted means gone.</p>`},
+{t:'Permissions',s:'Who can do what',goal:/^chmod\s+\S+\s+\S/,try:['ls -l','chmod +x deploy.sh','ls -l','chmod 600 readme.txt'],
+ h:`<p>Each file has three sets of permissions: <b>owner</b>, <b>group</b> and <b>others</b>, each with read (<code>r</code>), write (<code>w</code>) and execute (<code>x</code>). <code>-rw-r--r--</code> means the owner can read and write, everyone else can only read.</p><p><code>chmod 755</code> sets rwxr-xr-x; <code>chmod +x</code> adds execute. A script such as <code>deploy.sh</code> needs the execute bit to run. Try making it executable.</p>`},
+{t:'Search and filter',s:'Find the needle',goal:/^grep\s+\S+/,try:['cd logs','grep Failed auth.log','grep -i accepted auth.log','wc auth.log','head -n 2 auth.log'],
+ h:`<p><code>grep pattern file</code> prints the lines that match. Security teams use it to dig through logs. Open <code>logs/auth.log</code> and look for failed logins: repeated <code>Failed password for root</code> lines are a classic sign of a brute-force attempt.</p><p><code>wc</code> counts lines, words and bytes, and <code>head -n 2</code> shows the first two lines.</p>`}];
+const NM={t:'Nmap: scan your first host',s:'Free trial lesson',try:[],goal:/$^/,
+ h:'<p><b>Nmap</b> (Network Mapper) finds hosts on a network and shows which ports are open, so you can see what a machine exposes. Only scan systems you own or are authorized to test. Your lab target is <code>10.0.0.5</code>.</p><p>Do the steps below in the Linux machine on the left. The AI assistant on the right explains each result as you go.</p>',
+ steps:[{x:'Find your authorized target',h:'cat lab/targets.txt',c:/^cat\s+(lab\/)?targets\.txt\s*$/},
+ {x:'Run a basic port scan',h:'nmap 10.0.0.5',c:/^nmap\s+(10\.0\.0\.5|lab-web01)\s*$/},
+ {x:'Detect service versions',h:'nmap -sV 10.0.0.5',c:/^nmap\s+-sV\s+(10\.0\.0\.5|lab-web01)\s*$/},
+ {x:'Scan only specific ports',h:'nmap -p 22,80 10.0.0.5',c:/^nmap\s+-p\s*\S+\s+(10\.0\.0\.5|lab-web01)\s*$/},
+ {x:'Discover live hosts on the lab network',h:'nmap -sn 10.0.0.0/24',c:/^nmap\s+-sn\s+10\.0\.0\.0\/24\s*$/},
+ {x:'Detect the operating system',h:'nmap -O 10.0.0.5',c:/^nmap\s+-O\s+(10\.0\.0\.5|lab-web01)\s*$/}]};
+const L=(t,s)=>({t,s,ai:1,try:[],goal:/$^/});
+const courses=[{n:'Nmap Essentials',l:[NM]},{n:'Linux Fundamentals',l:lessons},
+{n:'Advanced Linux',l:[['Pipes and redirection','Connect commands and save output',['cat lab/access.log | head -n 3','grep 404 lab/access.log | wc -l','grep 404 lab/access.log > errors.txt','cat errors.txt'],/\s\|\s/],
+['Searching with find and grep','Locate files and text fast',['find . -name "*.log"','find . -type d','grep -r Failed .','grep -c 404 lab/access.log','grep -v 200 lab/access.log'],/^(find\s|grep\s+-[a-z]*[rcv])/],
+['Text processing','sort, uniq, cut, awk and sed',['cut -d " " -f 1 lab/access.log | sort | uniq -c',"awk '{print $1}' lab/access.log | sort -u",'sed s/404/NOTFOUND/ lab/access.log','tail -n 2 lab/access.log'],/^(awk|sed|cut|sort|uniq|tr|tail)\b|\s\|\s(awk|sed|cut|sort|uniq|tr|tail)\b/],
+['Processes and services','Find and stop what is running',['ps aux','top','kill 4300','systemctl status nginx','sudo systemctl restart nginx'],/^(kill|systemctl|sudo\s+systemctl)\b/],
+['System health','Disk, memory and network checks',['df -h','free -h','du -sh lab','ip addr','ss -tuln','ping -c 2 10.0.0.5','curl -I http://10.0.0.5'],/^(df|free|du|ip|ss|ping|curl)\b/],
+['Users, sudo and archives','Ownership, privileges and backups',['id','sudo whoami','chown rootx:rootx lab/app.py','tar -czf backup.tar.gz lab','tar -tf backup.tar.gz','history'],/^(sudo|chown|tar|id)\b/]].map(([t,s,tr,g])=>({t,s,ai:1,try:tr,goal:g}))},
+{n:'Security Fundamentals',l:[L('The CIA triad','Confidentiality, integrity, availability'),L('Risk management','Threats, vulnerabilities and impact'),L('Security frameworks','NIST, ISO 27001, CIS Controls'),L('Social engineering','Phishing and human factors')]},
+{n:'Networking for Security',l:[L('IP addresses and subnets','How devices are addressed'),L('TCP, UDP and ports','How services talk'),L('DNS and DHCP','Names and automatic addressing'),L('Firewalls and NAT','Controlling traffic'),L('Packet analysis','Reading traffic with Wireshark')]},
+{n:'Web Application Security',l:[L('How HTTP works','Requests, responses, cookies'),L('SQL injection','Why it happens and how to prevent it'),L('Cross-site scripting','XSS types and defenses'),L('Authentication flaws','Sessions, tokens, broken access control'),L('OWASP Top 10','The map of common web risks')]},
+{n:'Cryptography',l:[L('Hashing','Integrity and fingerprints'),L('Symmetric encryption','AES and shared keys'),L('Public-key cryptography','RSA, ECC, signatures'),L('TLS and certificates','How HTTPS is secured'),L('Password storage','Salting, bcrypt, Argon2')]},
+{n:'Ethical Hacking',l:[L('Rules of engagement','Scope, authorization, legality'),L('Reconnaissance','OSINT and information gathering'),L('Scanning and enumeration','Nmap concepts'),L('Exploitation concepts','How attackers gain access'),L('Privilege escalation','Linux and Windows concepts'),L('Reporting','Writing findings that get fixed')]},
+{n:'SOC and Incident Response',l:[L('Log analysis','Finding signals in noise'),L('SIEM basics','Collecting and correlating events'),L('Incident response lifecycle','Prepare, detect, contain, recover'),L('Threat hunting','Proactive detection'),L('Digital forensics','Evidence and chain of custody')]},
+{n:'Cloud Security',l:[L('Shared responsibility','What you secure vs the provider'),L('IAM and least privilege','Controlling who can do what'),L('Storage and secrets','Buckets, keys, misconfigurations'),L('Container security','Images, registries, runtime'),L('Cloud monitoring','Logs and alerting')]},
+{n:'Free Security Tools',l:[L('Nmap','Network discovery and port scanning'),L('Wireshark','Packet capture and protocol analysis'),L('OWASP ZAP','Web app and API security testing'),L('Burp Suite Community','Manual web security testing'),L('Metasploit','Exploit validation and lab testing'),L('OpenVAS','Open-source vulnerability scanning'),L('Snort','Network intrusion detection'),L('Falco','Runtime threat detection'),L('osquery','Endpoint visibility with SQL'),L('Velociraptor','DFIR collection and live response'),L('YARA','Malware rule matching'),L('Ghidra','Reverse engineering analysis'),L('MISP','Threat intelligence sharing'),L('OpenCTI','Threat intelligence management'),L('CyberChef','Encoding, decoding and data analysis'),L('Gitleaks','Secret scanning for repositories'),L('Semgrep CE','Static code security scanning'),L('Checkov','Infrastructure-as-code scanning'),L('Hashcat','Password audit and recovery')]},
+{n:'Malware Analysis',l:[L('Malware types','Viruses, ransomware, trojans'),L('Static analysis','Inspecting without running'),L('Dynamic analysis','Sandboxes and behavior'),L('Reverse engineering basics','Reading assembly at a high level')]}];
+let ci=0,cur=0,done=new Set(),hist=[],hi=0,recent=[],uk='guest';
+const dkey=()=>'rx-done:'+uk,dk=i=>ci+':'+i,save=()=>{try{localStorage.setItem(dkey(),JSON.stringify([...done]))}catch(e){}sync()};
+let prog={},plan='free',pterm='month',term='month';
+const saveP=()=>{try{localStorage.setItem('rx-prog:'+uk,JSON.stringify(prog));localStorage.setItem('rx-plan:'+uk,plan);localStorage.setItem('rx-term:'+uk,pterm)}catch(e){}sync()};
+const S={free:50,pm:50,py:150},fr=n=>Math.max(1,Math.ceil(n*S.free/100));
+const TL=()=>fr(NM.steps.length),locked=()=>plan!=='pro'&&!lessons[cur].steps&&!lessons[cur].ai&&cur>=fr(lessons.length),
+ half=c=>{const L=courses[c].l;return L[0].steps?(prog[c+':0']||0)>=fr(L[0].steps.length):L.filter((x,i)=>done.has(c+':'+i)).length>=fr(L.length)},
+ gated=()=>plan!=='pro'&&!inDash&&(locked()||half(ci));
+const badge=()=>{$('#who').textContent=uk+(plan==='pro'?' · Pro '+(pterm==='year'?'yearly':'monthly'):' · Free trial');sync()};
+function renderNav(){const nv=$('#nav');nv.innerHTML='';const sel=document.createElement('select');sel.setAttribute('aria-label','Course');courses.forEach((c,i)=>sel.add(new Option(c.n,i)));sel.value=ci;sel.onchange=()=>{begin();ci=+sel.value;lessons=courses[ci].l;cur=0;show();introC()};nv.append(sel);lessons.forEach((l,i)=>{const b=document.createElement('button');b.innerHTML='<span class="dot"></span>';b.append(l.t+(plan!=='pro'&&!l.steps&&!l.ai&&i>=fr(lessons.length)?' (Pro)':''));if(done.has(dk(i)))b.className='done';if(i===cur)b.setAttribute('aria-current','true');b.onclick=()=>{begin();cur=i;show();auto()};$('#nav').append(b)});
+ const tot=courses.reduce((a,c)=>a+c.l.length,0);$('#pt').textContent=done.size+' of '+tot+' lessons done';$('#pb').style.width=done.size/tot*100+'%'}
+function special(l){const a=$('#lesson'),h=document.createElement('div');a.innerHTML='';
+ if(locked()){h.innerHTML='<h1>'+esc(l.t)+'</h1><p class="sub">'+esc(l.s)+'</p><div class="try"><h3>This lesson is part of Pro</h3><p>Start with the free Nmap lesson, or upgrade to unlock every course, the full Linux machine and unlimited AI tutoring.</p></div>';const b=document.createElement('button');b.className='next';b.textContent='Unlock Pro';b.onclick=pay;h.append(b);a.append(h);return}
+ const n=prog[dk(cur)]||0,N=l.steps.length,T=fr(N);
+ h.innerHTML='<h1>'+l.t+'</h1><p class="sub">'+l.s+' · '+Math.round(n/N*100)+'% complete</p>'+l.h+'<div class="bar" style="width:100%;max-width:420px;margin:14px 0"><i style="width:'+n/N*100+'%"></i></div>';
+ const ol=document.createElement('ol');ol.style.cssText='padding-left:22px;display:flex;flex-direction:column;gap:10px';
+ l.steps.forEach((s,i)=>{const li=document.createElement('li'),free=plan==='pro'||i<T;li.textContent=s.x+(i<n?' ✓':'');if(i<n)li.style.color='var(--ok)';
+  if(i===n&&free){const c=document.createElement('button');c.className='chip';c.textContent=s.h;c.onclick=()=>{run(s.h);$('#cmd').focus()};li.append(' ',c)}
+  if(!free){li.style.color='var(--mute)';li.append(' (Pro)')}ol.append(li)});
+ h.append(ol);if(n>=T&&plan!=='pro'){const b=document.createElement('button');b.className='next';b.textContent='Unlock the rest of Nmap';b.onclick=pay;h.append(b)}a.append(h)}
+function show(){const l=lessons[cur];renderNav();if(!started)return home();if(l.steps||locked())return special(l);const a=$('#lesson');a.innerHTML=`<h1>${esc(l.t)}</h1><p class="sub">${esc(l.s)}</p>${l.h||'<p>Your AI tutor teaches this lesson step by step and adapts to your level. Use the buttons below, or ask your own questions.</p>'}<div class="try"><h3>Try it in the Linux machine</h3><div class="chips"></div></div>${done.has(dk(cur))?'<p style="color:var(--ok)">Lesson complete.</p>':''}`;
+ if(l.ai){const t=a.querySelector('.try'),ch=t.querySelector('.chips');t.querySelector('h3').textContent='Learn this lesson with the AI tutor';[['Teach me this lesson','Teach me the lesson "'+l.t+'" from the course "'+courses[ci].n+'" step by step, with a small safe example I can try in a lab.'],['Quiz me','Give me a 3-question quiz on "'+l.t+'".']].forEach(([x,q])=>{const b=document.createElement('button');b.className='chip';b.textContent=x;b.onclick=()=>ask(q);ch.append(b)});const m=document.createElement('button');m.className='chip';m.textContent='I finished this lesson';m.onclick=()=>{done.add(dk(cur));save();show();if(gated())setTimeout(pay,500)};ch.append(m)}
+ l.try.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>{tab(1);run(c);$('#cmd').focus()};a.querySelector('.chips').append(b)});
+ if(cur<lessons.length-1){const n=document.createElement('button');n.className='next';n.textContent='Next: '+lessons[cur+1].t;n.onclick=()=>{cur++;show();scrollTo(0,0)};a.append(n)}}
+function tab(n){[1,2].forEach(i=>{$('#p'+i).classList.toggle('on',i===n);$('#t'+i).setAttribute('aria-selected',i===n)})}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+// --- virtual file system ---
+const norm=(p)=>{let r=p.startsWith('/')?[]:[...cwd];p=p.replace(/^~/,'/home/rootx');if(p.startsWith('/'))r=[];for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')r.pop();else r.push(s)}return r};
+const get=(parts)=>{let n=root;for(const s of parts){if(n.t!=='d'||!n.c[s])return null;n=n.c[s]}return n};
+const rwx=(m,d)=>(d?'d':'-')+[...m].map(x=>{x=+x;return(x&4?'r':'-')+(x&2?'w':'-')+(x&1?'x':'-')}).join('');
+const pathStr=()=>{const s='/'+cwd.join('/');return s==='/home/rootx'?'~':s.startsWith('/home/rootx/')?'~'+s.slice(11):s};
+const C={
+ help:()=>'Commands: pwd ls [-l -a] cd cat head wc grep [-i] mkdir touch cp mv rm [-r] echo [> >>] chmod whoami hostname uname date clear tools; advanced: find sort uniq cut tr sed awk tail ps top kill systemctl df free du ip ss ping curl id sudo chown tar history which env explain; chain commands with | and save with >',
+ pwd:()=>'/'+cwd.join('/'),whoami:()=>'rootx',hostname:()=>'cyberlab',date:()=>new Date().toString(),
+ uname:a=>a[0]==='-a'?'Linux cyberlab 6.8.0-rootx #1 SMP x86_64 GNU/Linux':'Linux',
+ ls(a){const fl=a.filter(x=>x[0]==='-').join(''),t=a.find(x=>x[0]!=='-')||'.',n=get(norm(t));if(!n)return['e','ls: cannot access \''+t+'\': No such file or directory'];
+  if(n.t==='f')return t;let k=Object.keys(n.c).sort();if(!fl.includes('a'))k=k.filter(x=>x[0]!=='.');else k=['.','..',...k];
+  if(fl.includes('l'))return k.map(x=>{const c=n.c[x]||D({});return rwx(c.m,c.t==='d')+' 1 rootx rootx '+String(c.t==='f'?c.c.length:4096).padStart(5)+' '+x}).join('\n');return k.join('  ')},
+ cd(a){const p=a[0]?norm(a[0]):[...HOME],n=get(p);if(!n)return['e','cd: '+a[0]+': No such file or directory'];if(n.t!=='d')return['e','cd: '+a[0]+': Not a directory'];cwd=p;return''},
+ cat(a){if(!a[0])return'';return a.map(f=>{const n=get(norm(f));return!n?'cat: '+f+': No such file or directory':n.t==='d'?'cat: '+f+': Is a directory':n.c}).join('').replace(/\n$/,'')},
+ head(a){let n=10;if(a[0]==='-n'){n=+a[1];a=a.slice(2)}const f=get(norm(a[0]||''));return f&&f.t==='f'?f.c.split('\n').slice(0,n).join('\n'):['e','head: cannot open \''+a[0]+'\'']},
+ wc(a){const f=get(norm(a[0]||''));if(!f||f.t!=='f')return['e','wc: '+a[0]+': No such file'];return f.c.split('\n').length-1+' '+f.c.split(/\s+/).filter(Boolean).length+' '+f.c.length+' '+a[0]},
+ grep(a){const i=a[0]==='-i';if(i)a=a.slice(1);const f=get(norm(a[1]||''));if(!a[0])return['e','Usage: grep [-i] pattern file'];if(!f||f.t!=='f')return['e','grep: '+a[1]+': No such file or directory'];const re=new RegExp(a[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),i?'i':'');return f.c.split('\n').filter(l=>re.test(l)).join('\n')},
+ mkdir(a){for(const d of a){const p=norm(d),n=p.pop(),par=get(p);if(!par||par.t!=='d')return['e','mkdir: cannot create directory \''+d+'\'']; if(par.c[n])return['e','mkdir: cannot create directory \''+d+'\': File exists'];par.c[n]=D({})}return''},
+ touch(a){for(const d of a){const p=norm(d),n=p.pop(),par=get(p);if(!par||par.t!=='d')return['e','touch: cannot touch \''+d+'\'']; if(!par.c[n])par.c[n]=F('')}return''},
+ rm(a){const r=a.includes('-r');for(const d of a.filter(x=>x[0]!=='-')){const p=norm(d),n=p.pop(),par=get(p);if(!par||!par.c[n])return['e','rm: cannot remove \''+d+'\': No such file or directory'];if(par.c[n].t==='d'&&!r)return['e','rm: cannot remove \''+d+'\': Is a directory (use -r)'];delete par.c[n]}return''},
+ cp(a,mv){const s=get(norm(a[0]||''));if(!s)return['e',(mv?'mv':'cp')+': cannot stat \''+a[0]+'\'']; const p=norm(a[1]||''),d=get(p);let par,n;if(d&&d.t==='d'){par=d;n=norm(a[0]).pop()}else{n=p.pop();par=get(p)}if(!par)return['e','No such directory'];par.c[n]=JSON.parse(JSON.stringify(s));if(mv){const sp=norm(a[0]),sn=sp.pop();delete get(sp).c[sn]}return''},
+ mv(a){return C.cp(a,1)},
+ chmod(a){const m=a[0],n=get(norm(a[1]||''));if(!m||!n)return['e','chmod: cannot access \''+(a[1]||'')+'\'']; if(/^[0-7]{3}$/.test(m))n.m=m;else if(m==='+x')n.m=[...n.m].map(x=>x|1).join('');else if(m==='-x')n.m=[...n.m].map(x=>x&6).join('');else return['e','chmod: invalid mode \''+m+'\' (use 755, +x or -x)'];return''}};
+const T=[
+['nmap','Network discovery and port scanning','nmap <target>','Starting Nmap 7.95~Nmap scan report for lab-web01 (10.0.0.5)~PORT     STATE SERVICE~22/tcp   open  ssh~80/tcp   open  http~443/tcp  open  https~Nmap done: 1 IP address (1 host up) scanned in 1.42 seconds'],
+['tshark','Packet capture and protocol analysis (Wireshark)','tshark -i eth0','Capturing on eth0~1  0.000  10.0.0.2 -> 10.0.0.5  TCP   74   52144 -> 80 [SYN]~2  0.001  10.0.0.5 -> 10.0.0.2  TCP   74   80 -> 52144 [SYN, ACK]~3  0.002  10.0.0.2 -> 10.0.0.5  HTTP  312  GET /login HTTP/1.1~3 packets captured'],
+['zap','Web app and API security testing (OWASP ZAP)','zap baseline http://10.0.0.5','ZAP baseline scan of http://10.0.0.5~WARN-NEW: Missing Anti-clickjacking Header [10020]~WARN-NEW: Cookie without Secure Flag [10011]~PASS: 54  WARN: 2  FAIL: 0'],
+['burp','Manual web security testing (Burp Community)','burp proxy','Burp Community: proxy listening on 127.0.0.1:8080~Intercepted: GET /login HTTP/1.1  Host: 10.0.0.5~Forward it, edit it, or send it to Repeater to test parameters by hand.'],
+['msfconsole','Exploit validation and lab testing (Metasploit)','msfconsole -x "use auxiliary/scanner/http/http_version"','msf6 > use auxiliary/scanner/http/http_version~msf6 auxiliary(http_version) > run~[+] 10.0.0.5:80 Apache/2.4.41 (Ubuntu)~[*] Auxiliary module execution completed~Only test systems you are authorized to test.'],
+['openvas','Open-source vulnerability scanning','openvas scan lab-web01','Task: lab-web01 (Full and fast)~High: 0   Medium: 2   Low: 3~Medium: Weak SSH algorithms enabled (CVSS 5.3)~Medium: TLS 1.0 supported (CVSS 5.0)'],
+['snort','Network intrusion detection','snort -A console -c snort.conf','Running in IDS mode, 1 rule file loaded~12/21-09:14:02 [**] [1:1000001:1] Multiple SSH login failures [**] {TCP} 10.0.0.9:51122 -> 10.0.0.5:22~1 alert, 0 dropped'],
+['falco','Runtime threat detection','falco -r rules.yaml','09:20:11 Warning Shell spawned in container (user=root container=web01 cmd=bash)~09:20:15 Notice Sensitive file opened for reading (file=/etc/shadow)'],
+['osqueryi','Endpoint visibility with SQL','osqueryi "SELECT name, port FROM listening_ports"','osquery> SELECT name, port FROM listening_ports;~sshd   | 22~nginx  | 80~nginx  | 443'],
+['velociraptor','DFIR collection and live response','velociraptor artifacts collect Linux.Sys.Users','Collecting Linux.Sys.Users on lab-web01~root, rootx, www-data~Collection complete: 3 rows uploaded to the server'],
+['yara','Malware rule matching','yara rules.yar sample.bin','demo_ransom_note sample.bin~matched string: "YOUR FILES ARE ENCRYPTED"~1 rule matched'],
+['ghidra','Reverse engineering analysis','ghidra import sample.bin','Importing sample.bin (ELF x86-64)~Analysis complete: 42 functions found~main @ 00401136 calls connect() and send()'],
+['misp','Threat intelligence sharing','misp events list','Event 1042: Phishing campaign, Dec 2026~Indicators: 3 domains, 5 IPs, 2 file hashes~TLP:AMBER, shared with 4 partner organizations'],
+['opencti','Threat intelligence management','opencti search demo-actor','Threat actor: demo-actor (sample data)~Linked indicators: 14   Malware: 2   Campaigns: 1~STIX bundle exported'],
+['cyberchef','Encoding, decoding and data analysis','cyberchef "From Base64" <text>','Recipe: From Base64~Input:  aGVsbG8gUm9vdFg=~Output: hello RootX'],
+['gitleaks','Secret scanning for repositories','gitleaks detect lab','Finding: generic API key~File: lab/app.py   Line: 1~Secret: AKIA************6789~1 leak found. Rotate the key and remove it from history.'],
+['semgrep','Static code security scanning (Semgrep CE)','semgrep --config auto lab','Scanning 1 file with 120 rules~lab/app.py~  python.lang.security.hardcoded-secret~  Hardcoded credential on line 1~1 finding'],
+['checkov','Infrastructure-as-code scanning','checkov -d iac','Passed checks: 8, Failed checks: 2~FAILED: CKV_AWS_20 S3 bucket allows public read~FAILED: CKV_AWS_18 S3 bucket has no access logging'],
+['hashcat','Password audit and recovery','hashcat -m 0 lab/hashes.txt wordlist.txt','hashcat 6.2.6 starting, mode 0 (MD5)~5f4dcc3b5aa765d61d8327deb882cf99:password~Cracked 1/1. Use long, unique passwords and a slow hash like bcrypt.']];
+T.forEach(([k,d,u,o])=>C[k]=a=>(!a.length||a[0]==='--help')?k+': '+d+'\nUsage: '+u+'\n(Simulated demo against the lab target.)':o.replace(/~/g,'\n'));
+C.wireshark=C.tshark;
+C.nmap=a=>{if(!a.length||a[0]==='--help')return 'nmap: network discovery and port scanning\nUsage: nmap [-sn] [-sV] [-O] [-p ports] <target>\nTry: nmap 10.0.0.5 | nmap -sV 10.0.0.5 | nmap -p 22,80 10.0.0.5 | nmap -sn 10.0.0.0/24';
+ const pi=a.indexOf('-p'),pl=pi>=0?(a[pi+1]||'').split(','):null,t=[...a].reverse().find(x=>x[0]!=='-'&&!(pl&&x===a[pi+1]));
+ if(!t)return['e','nmap: no target specified'];
+ if(a.includes('-sn'))return t==='10.0.0.0/24'?'Nmap scan report for 10.0.0.1 (gateway)\nNmap scan report for 10.0.0.5 (lab-web01)\nNmap scan report for 10.0.0.9 (lab-db01)\nNmap done: 256 IP addresses (3 hosts up)':['e','nmap: for -sn use the lab network 10.0.0.0/24'];
+ if(!/^(10\.0\.0\.5|lab-web01)$/.test(t))return['e','nmap: \''+t+'\' is outside the authorized lab. Scan 10.0.0.5 only.'];
+ const P={22:['ssh','OpenSSH 8.9'],80:['http','Apache httpd 2.4.41'],443:['https','nginx 1.18'],3306:['mysql','MySQL 5.7']},sv=a.includes('-sV');let k=Object.keys(P);if(pl)k=k.filter(x=>pl.includes(x));
+ return 'Starting Nmap 7.95\nNmap scan report for lab-web01 (10.0.0.5)\n'+'PORT'.padEnd(10)+'STATE'.padEnd(10)+'SERVICE'.padEnd(8)+(sv?'VERSION':'')+'\n'+k.map(p=>(p+'/tcp').padEnd(10)+(p==='3306'?'filtered':'open').padEnd(10)+P[p][0].padEnd(8)+(sv?P[p][1]:'')).join('\n')+(a.includes('-O')?'\nOS details: Linux 5.4 (Ubuntu)':'')+'\nNmap done: 1 IP address (1 host up)'};C.tools=()=>T.map(t=>t[0].padEnd(14)+t[1]).join('\n')+'\n\nRun a tool with no arguments for usage, or with any argument for a demo.';
+// --- advanced commands, pipes and redirection ---
+let STDIN=null,TTY=false;
+const ER=m=>['e',m],lns=t=>t.replace(/\n$/,'').split('\n'),rd=f=>{if(f==null)return STDIN;const n=get(norm(f));return n&&n.t==='f'?n.c:null};
+const nopt=a=>{let n=10;const r=[];for(let i=0;i<a.length;i++){if(a[i]==='-n')n=+a[++i];else if(/^-\d+$/.test(a[i]))n=-a[i];else r.push(a[i])}return[n,r]};
+const c0=C.cat;C.cat=a=>a.length?c0(a):(STDIN||'');
+C.head=a=>{const[n,r]=nopt(a),t=rd(r[0]);return t==null?ER(`head: cannot open '${r[0]||''}'`):lns(t).slice(0,n).join('\n')};
+C.tail=a=>{const[n,r]=nopt(a),t=rd(r[0]);return t==null?ER(`tail: cannot open '${r[0]||''}'`):lns(t).slice(-n).join('\n')};
+C.wc=a=>{const fl=a.filter(x=>x[0]==='-').join(''),f=a.find(x=>x[0]!=='-'),t=rd(f);if(t==null)return ER('wc: '+(f||'')+': No such file');const l=t.split('\n').length-(t.endsWith('\n')?1:0),w=t.split(/\s+/).filter(Boolean).length,c=t.length,v=fl.includes('l')?[l]:fl.includes('w')?[w]:fl.includes('c')?[c]:[l,w,c];return v.join(' ')+(f?' '+f:'')};
+C.grep=a=>{const fl=a.filter(x=>/^-[a-zA-Z]+$/.test(x)).join(''),r=a.filter(x=>!/^-[a-zA-Z]+$/.test(x));if(!r.length)return ER('Usage: grep [-ivcnr] pattern [file]');
+ let re;try{re=new RegExp(r[0],fl.includes('i')?'i':'')}catch(e){re=new RegExp(r[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),fl.includes('i')?'i':'')}
+ const files=r.slice(1),out=[],scan=(t,nm)=>{let k=0;lns(t).forEach((x,i)=>{if(re.test(x)!==fl.includes('v')){k++;if(!fl.includes('c'))out.push((nm?nm+':':'')+(fl.includes('n')?(i+1)+':':'')+x)}});if(fl.includes('c'))out.push((nm?nm+':':'')+k)};
+ const walk=(n,p)=>{if(n.t==='f')scan(n.c,p);else Object.keys(n.c).sort().forEach(k=>walk(n.c[k],p+'/'+k))};
+ if(!files.length){if(fl.includes('r'))walk(get(cwd),'.');else{if(STDIN==null)return ER('grep: no input (give a file or use a pipe)');scan(STDIN,'')}}
+ else files.forEach(f=>{const n=get(norm(f));if(!n){out.push('grep: '+f+': No such file or directory');return}if(n.t==='d'){if(fl.includes('r'))walk(n,f.replace(/\/$/,''));else out.push('grep: '+f+': Is a directory')}else scan(n.c,files.length>1?f:'')});
+ return out.join('\n')};
+C.sort=a=>{const t=rd(a.find(x=>x[0]!=='-'));if(t==null)return ER('sort: no input');let l=lns(t);const n=a.includes('-n');l.sort((x,y)=>n?parseFloat(x)-parseFloat(y):x.localeCompare(y));if(a.includes('-r'))l.reverse();if(a.includes('-u'))l=l.filter((x,i)=>l[i-1]!==x);return l.join('\n')};
+C.uniq=a=>{const t=rd(a.find(x=>x[0]!=='-'));if(t==null)return ER('uniq: no input');const o=[];lns(t).forEach(x=>{const p=o[o.length-1];if(p&&p[0]===x)p[1]++;else o.push([x,1])});return o.map(([x,k])=>a.includes('-c')?String(k).padStart(4)+' '+x:x).join('\n')};
+C.cut=a=>{const di=a.indexOf('-d'),fi=a.indexOf('-f');if(di<0||fi<0)return ER('Usage: cut -d DELIM -f N [file]');const d=a[di+1],fs=String(a[fi+1]).split(',').map(Number),f=a.find((x,i)=>x[0]!=='-'&&i!==di+1&&i!==fi+1),t=rd(f);if(t==null)return ER('cut: no input');return lns(t).map(x=>{const p=x.split(d);return fs.map(k=>p[k-1]??'').join(d)}).join('\n')};
+const rng=s=>s.replace(/(.)-(.)/g,(m,x,y)=>{let r='';for(let c=x.charCodeAt(0);c<=y.charCodeAt(0);c++)r+=String.fromCharCode(c);return r});
+C.tr=a=>{if(STDIN==null)return ER('tr: needs input from a pipe');if(a[0]==='-d')return STDIN.split('').filter(c=>!rng(a[1]||'').includes(c)).join('');const A=rng(a[0]||''),B=rng(a[1]||'');return STDIN.split('').map(c=>{const i=A.indexOf(c);return i<0?c:(B[Math.min(i,B.length-1)]||c)}).join('')};
+C.sed=a=>{const e=a.find(x=>/^s(.).*\1.*\1g?$/.test(x));if(!e)return ER('sed: supported form is s/old/new/ or s/old/new/g');const d=e[1],p=e.slice(2).split(d),t=rd(a.find(x=>x!==e&&x[0]!=='-'));if(t==null)return ER('sed: no input');let re;try{re=new RegExp(p[0],p[2]==='g'?'g':'')}catch(x){return ER('sed: bad pattern')}return lns(t).map(x=>x.replace(re,p[1])).join('\n')};
+C.awk=a=>{let F2=/\s+/;const i=a.indexOf('-F');if(i>=0){F2=a[i+1];a=a.filter((x,j)=>j!==i&&j!==i+1)}const p=a.find(x=>/print/.test(x));if(!p)return ER(`awk: supported form is '{print $1}'`);const m=p.match(/print\s*(.*?)\s*}/),ex=(m?m[1]:'$0').split(',').map(s=>s.trim()),f=a.find(x=>x!==p&&x[0]!=='-'),t=rd(f);if(t==null)return ER('awk: no input');
+ return lns(t).map(x=>{const fl=x.trim().split(F2);return ex.map(s=>s==='$0'?x:s==='$NF'?fl[fl.length-1]:/^\$\d+$/.test(s)?(fl[s.slice(1)-1]??''):s.replace(/^"|"$/g,'')).join(' ')}).join('\n')};
+C.find=a=>{const s=a[0]&&a[0][0]!=='-'?a[0]:'.',ni=a.indexOf('-name'),ti=a.indexOf('-type'),pat=ni>=0?new RegExp('^'+a[ni+1].replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$'):null,ty=ti>=0?a[ti+1]:null,n=get(norm(s)),o=[];if(!n)return ER(`find: '${s}': No such file or directory`);
+ const w=(x,p)=>{const nm=p.split('/').pop();if((!pat||pat.test(nm))&&(!ty||(ty==='d')===(x.t==='d')))o.push(p);if(x.t==='d')Object.keys(x.c).sort().forEach(k=>w(x.c[k],p+'/'+k))};w(n,s.replace(/\/$/,''));return o.join('\n')};
+const SV={nginx:'active (running)',sshd:'active (running)',mysql:'inactive (dead)'};
+C.ps=()=>'USER       PID %CPU %MEM COMMAND\nroot         1  0.0  0.1 /sbin/init\nroot       812  0.0  0.2 /usr/sbin/sshd\nwww-data  1204  0.3  1.1 nginx: worker\nrootx     4242  0.0  0.1 bash\nrootx     4300  9.8  0.4 python3 miner.py';
+C.top=()=>'top - 09:41:02 up 3 days, load average: 0.31, 0.22, 0.18\nTasks: 5 total   %Cpu(s): 10.2 us\n\n  PID USER      %CPU COMMAND\n 4300 rootx      9.8 python3 miner.py\n 1204 www-data   0.3 nginx: worker\n  812 root       0.0 sshd';
+C.kill=a=>{const p=a.find(x=>/^\d+$/.test(x));return p?(['1','812','1204'].includes(p)?ER('kill: ('+p+') - Operation not permitted'):'[1]+ Terminated  process '+p+' (simulated)'):ER('Usage: kill [-9] PID')};
+C.systemctl=a=>{const[v,s]=a;if(!v||!s)return ER('Usage: systemctl status|start|stop|restart <service>');if(!(s in SV))return ER('Unit '+s+'.service could not be found.');if(v==='status')return s+'.service\n   Active: '+SV[s];if(v==='start'||v==='restart'){SV[s]='active (running)';return''}if(v==='stop'){SV[s]='inactive (dead)';return''}return ER('Unknown command '+v)};
+C.df=()=>'Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   14G   24G  37% /\ntmpfs           994M     0  994M   0% /tmp';
+C.free=()=>'               total   used   free\nMem:           1.9Gi  1.2Gi  0.6Gi\nSwap:          2.0Gi  0.1Gi  1.9Gi';
+const sz=n=>n.t==='f'?n.c.length:Object.values(n.c).reduce((s,x)=>s+sz(x),0)+4096;
+C.du=a=>{const p=a.find(x=>x[0]!=='-')||'.',n=get(norm(p));if(!n)return ER(`du: cannot access '${p}'`);const b=sz(n);return(b>1024?(b/1024).toFixed(1)+'K':b+'B')+'\t'+p};
+C.ip=a=>a[0]==='addr'||a[0]==='a'?'2: eth0: <UP> mtu 1500\n    inet 10.0.0.2/24 brd 10.0.0.255 scope global eth0':ER('Usage: ip addr');
+C.ss=()=>'Netid State  Local Address:Port\ntcp   LISTEN 0.0.0.0:22\ntcp   LISTEN 0.0.0.0:80\nudp   UNCONN 127.0.0.53:53';C.netstat=C.ss;
+C.ping=a=>{const t=a.find(x=>x[0]!=='-'&&!/^\d+$/.test(x));return /^(10\.0\.0\.\d+|lab-web01)$/.test(t||'')?'PING '+t+': 64 bytes, time=0.4 ms\n64 bytes, time=0.5 ms\n2 packets transmitted, 0% loss':ER('ping: '+(t||'')+': unreachable (only the lab network works here)')};
+C.curl=a=>{const u=a.find(x=>x[0]!=='-')||'';return /10\.0\.0\.5|lab-web01/.test(u)?(a.includes('-I')?'HTTP/1.1 200 OK\nServer: Apache/2.4.41 (Ubuntu)\nContent-Type: text/html':'<html><body>RootX lab web server</body></html>'):ER('curl: only the lab target 10.0.0.5 can be reached here')};
+C.id=()=>'uid=1000(rootx) gid=1000(rootx) groups=1000(rootx),27(sudo)';
+C.sudo=a=>a[0]==='whoami'?'root':C[a[0]]?C[a[0]](a.slice(1)):ER('sudo: '+(a[0]||'')+': command not found');
+C.chown=a=>a.length<2?ER('Usage: chown user:group file'):(get(norm(a[1]))?'':ER(`chown: cannot access '${a[1]}'`));
+C.history=()=>hist.map((x,i)=>String(i+1).padStart(4)+'  '+x).join('\n');
+C.which=a=>C[a[0]]?'/usr/bin/'+a[0]:ER((a[0]||'')+' not found');
+C.env=()=>'USER=rootx\nHOME=/home/rootx\nSHELL=/bin/bash\nPATH=/usr/local/bin:/usr/bin:/bin';
+C.tar=a=>{const fl=a[0]||'',f=a[1];if(/c/.test(fl)){const src=a.slice(2);if(!f||!src.length)return ER('Usage: tar -czf archive.tar.gz files');const p=norm(f),n=p.pop(),par=get(p);if(!par)return ER('tar: no such directory');par.c[n]=F('[archive of: '+src.join(' ')+']\n');return''}if(/t/.test(fl)){const n=get(norm(f||''));return n&&n.t==='f'?n.c:ER('tar: '+f+': Cannot open')}return ER('tar: use -czf to create or -tf to list')};
+C.explain=a=>{if(!a.length)return ER('Usage: explain <any Linux command>');ask('Explain this Linux command in under 80 words using simple words: one line on what it does, each part in a few words, then a tiny example of the output: '+a.join(' '),true);return'Asking the AI assistant. See its reply on the right.'};
+function one(seg,inp){const tk=(seg.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>x.replace(/^(["'])(.*)\1$/,'$2'));if(!tk.length)return'';STDIN=inp;try{return tk[0]==='echo'?echo(seg):C[tk[0]]?C[tk[0]](tk.slice(1)):['e',tk[0]+': command not found. Type help.']}finally{STDIN=null}}
+function pipe(l){if(/^echo\s.*\s>>?\s*\S+$/.test(l)&&!l.includes(' | '))return echo(l);
+ let red=null;const m=l.match(/^(.*?)\s*(>>?)\s*([^\s|>]+)$/);if(m&&!/^echo/.test(l)){l=m[1];red=[m[2],m[3]]}
+ const segs=l.split(/\s+\|\s+/);let out=null;for(let i=0;i<segs.length;i++){TTY=i===segs.length-1&&!red;const r=one(segs[i],out);if(Array.isArray(r))return r;out=r}
+ if(red){const p=norm(red[1]),n=p.pop(),par=get(p);if(!par||par.t!=='d')return['e','bash: '+red[1]+': No such file or directory'];const txt=out+(out?'\n':'');if(red[0]==='>>'&&par.c[n]&&par.c[n].t==='f')par.c[n].c+=txt;else par.c[n]=F(txt);return''}
+ return out}
+// --- one guided course per free security tool ---
+const qn=s=>s.replace(/["']/g,'').replace(/\s+/g,' ').trim(),TOOL={};
+const TD=[
+['Wireshark','tshark','Wireshark captures network packets so you can see exactly what travels across a network. Here you use its command-line version, tshark.',[
+['Capture a few packets','tshark -i eth0 -c 3','Capturing on eth0~1  0.000  10.0.0.2 -> 10.0.0.5  TCP  74  52144 -> 80 [SYN]~2  0.001  10.0.0.5 -> 10.0.0.2  TCP  74  80 -> 52144 [SYN, ACK]~3  0.002  10.0.0.2 -> 10.0.0.5  TCP  66  52144 -> 80 [ACK]~3 packets captured'],
+['Filter web traffic','tshark -i eth0 -Y http','3  0.004  10.0.0.2 -> 10.0.0.5  HTTP  312  GET /login HTTP/1.1~4  0.006  10.0.0.5 -> 10.0.0.2  HTTP  540  HTTP/1.1 200 OK'],
+['Read a saved capture','tshark -r lab/capture.pcap','1  10.0.0.9 -> 10.0.0.5  TCP  51122 -> 22 [SYN]~2  10.0.0.9 -> 10.0.0.5  TCP  51123 -> 23 [SYN]~3  10.0.0.9 -> 10.0.0.5  TCP  51124 -> 25 [SYN]~(20 packets in total)'],
+['Spot a port scan','tshark -r lab/capture.pcap -Y tcp.flags.syn==1','Many SYN packets from 10.0.0.9 to different ports in a second.~This pattern looks like a port scan.']]],
+['OWASP ZAP','zap','OWASP ZAP is a free scanner that finds common security problems in websites and APIs.',[
+['See the options','zap --help','zap: web app and API security testing~Usage: zap baseline|api <target>'],
+['Run a baseline scan','zap baseline http://10.0.0.5','ZAP baseline scan of http://10.0.0.5~WARN-NEW: Missing Anti-clickjacking Header [10020]~WARN-NEW: Cookie without Secure Flag [10011]~PASS: 54  WARN: 2  FAIL: 0'],
+['Scan an API','zap api http://10.0.0.5/openapi.json','Importing 12 endpoints~WARN-NEW: Server leaks version info in header [10036]~PASS: 31  WARN: 1  FAIL: 0'],
+['Save a report','zap baseline http://10.0.0.5 -r report.html','Scan complete. Report saved to report.html (2 warnings)']]],
+['Burp Community','burp','Burp Community is a proxy that sits between your browser and a website so you can inspect and change requests by hand.',[
+['Start the proxy','burp proxy','Burp Community: proxy listening on 127.0.0.1:8080'],
+['Intercept a request','burp intercept on','Intercept is on~Request held: GET /login HTTP/1.1  Host: 10.0.0.5'],
+['Resend with Repeater','burp repeater GET /login?user=test','Response: 200 OK (3 KB)~Change the parameter value and send again to see how the app reacts.'],
+['Review the site map','burp sitemap','http://10.0.0.5/~  /login~  /about~  /admin (403 Forbidden)']]],
+['Metasploit','msfconsole','Metasploit is a framework for checking whether known weaknesses really exist. Use it only on lab systems you are allowed to test.',[
+['Start the console','msfconsole','Metasploit Framework console ready (lab mode)~msf6 >'],
+['Search for a module','msfconsole search http_version','auxiliary/scanner/http/http_version   HTTP Version Detection'],
+['Run a safe scanner','msfconsole run auxiliary/scanner/http/http_version 10.0.0.5','[+] 10.0.0.5:80 Apache/2.4.41 (Ubuntu)~[*] Auxiliary module execution completed'],
+['Check without exploiting','msfconsole check 10.0.0.5','The target runs an outdated Apache version (check only, nothing was sent).~Fix: upgrade Apache.']]],
+['OpenVAS','openvas','OpenVAS scans machines for known vulnerabilities and rates how serious they are.',[
+['Create a scan task','openvas task create lab-web01','Task created: lab-web01 (Full and fast)'],
+['Start the scan','openvas scan lab-web01','Scanning 10.0.0.5... 100%~High: 0   Medium: 2   Low: 3'],
+['Read the results','openvas results lab-web01','Medium: Weak SSH algorithms enabled (CVSS 5.3)~Medium: TLS 1.0 supported (CVSS 5.0)'],
+['Export a report','openvas report lab-web01 --format pdf','Report saved: lab-web01.pdf']]],
+['Snort','snort','Snort watches network traffic and raises an alert when it matches a rule.',[
+['Test the setup','snort -T -c snort.conf','Snort successfully validated the configuration.'],
+['Read a rule','snort --show-rule 1000001','alert tcp any any -> 10.0.0.5 22 (msg:"Multiple SSH login failures"; sid:1000001;)'],
+['Run it on a capture','snort -r lab/capture.pcap -c snort.conf -A console','[**] [1:1000001:1] Multiple SSH login failures [**] 10.0.0.9:51122 -> 10.0.0.5:22~1 alert'],
+['Count the alerts','snort -r lab/capture.pcap -c snort.conf -A fast -q','Alerts: 1   Passed: 19   Dropped: 0']]],
+['Falco','falco','Falco watches a running system and warns about suspicious behavior, such as a shell opening inside a container.',[
+['Start Falco','falco -r rules.yaml','Falco started, 87 rules loaded'],
+['List the rules','falco -L','Terminal shell in container~Read sensitive file untrusted~Write below etc'],
+['Trigger a test alert','falco --test shell-in-container','Warning Shell spawned in container (user=root container=web01 cmd=bash)'],
+['Read the alert log','falco --alerts','09:20:11 Warning Shell spawned in container~09:20:15 Notice Sensitive file opened (file=/etc/shadow)']]],
+['osquery','osqueryi','osquery lets you ask questions about a computer using SQL, like a database of its settings, users and processes.',[
+['Get system info','osqueryi "SELECT hostname FROM system_info;"','cyberlab'],
+['Find open ports','osqueryi "SELECT name, port FROM listening_ports JOIN processes USING (pid);"','sshd | 22~nginx | 80~nginx | 443'],
+['List users','osqueryi "SELECT username FROM users;"','root~rootx~www-data'],
+['See processes','osqueryi "SELECT name, pid FROM processes LIMIT 3;"','init | 1~sshd | 812~nginx | 1204']]],
+['Velociraptor','velociraptor','Velociraptor collects evidence from computers and helps you respond quickly during an incident.',[
+['Check the server','velociraptor version','Velociraptor 0.7 (lab server)'],
+['List artifacts','velociraptor artifacts list','Linux.Sys.Users~Linux.Network.Netstat~Linux.Sys.Pslist'],
+['Collect users','velociraptor artifacts collect Linux.Sys.Users','root, rootx, www-data~Collection complete: 3 rows'],
+['Collect processes','velociraptor artifacts collect Linux.Sys.Pslist','5 processes collected~Suspicious: python3 miner.py (PID 4300)']]],
+['YARA','yara','YARA matches files against rules that describe malware, so you can find known bad files.',[
+['Read a rule','cat lab/rules.yar',''],
+['Scan a file','yara lab/rules.yar lab/sample.bin','demo_ransom_note lab/sample.bin'],
+['Show the matching text','yara -s lab/rules.yar lab/sample.bin','demo_ransom_note lab/sample.bin~0x5:$a: YOUR FILES ARE ENCRYPTED'],
+['Scan a whole folder','yara -r lab/rules.yar lab','demo_ransom_note lab/sample.bin']]],
+['Ghidra','ghidra','Ghidra takes apart a program so you can read what it does without running it.',[
+['Import a program','ghidra import lab/sample.bin','Importing sample.bin (ELF x86-64)~Analysis complete: 42 functions found'],
+['List the functions','ghidra functions','main @ 00401136~connect_home @ 00401200~encrypt_files @ 00401310'],
+['Decompile main','ghidra decompile main','int main(void) {~  connect_home();~  encrypt_files();~  return 0;~}'],
+['Read the strings','ghidra strings','"YOUR FILES ARE ENCRYPTED"~"10.0.0.99:4444"']]],
+['MISP','misp','MISP is a platform where security teams share information about threats, such as bad IP addresses and file hashes.',[
+['List events','misp events list','Event 1042: Phishing campaign~Event 1043: Ransomware sample'],
+['Open an event','misp events show 1042','Indicators: 3 domains, 5 IPs, 2 file hashes~TLP:AMBER'],
+['Search an indicator','misp search 10.0.0.99','Match: Event 1043 (command and control server)'],
+['Share an event','misp share 1042 partners','Event 1042 shared with 4 partner organizations']]],
+['OpenCTI','opencti','OpenCTI organizes threat intelligence: who the attackers are, what they use and who they target.',[
+['Search a threat actor','opencti search demo-actor','Threat actor: demo-actor (sample data)~Linked indicators: 14   Malware: 2'],
+['List indicators','opencti indicators demo-actor','domain: evil.example~ip: 10.0.0.99'],
+['Show relationships','opencti relations demo-actor','demo-actor uses ransom-sample~demo-actor targets finance'],
+['Export the data','opencti export demo-actor','STIX bundle exported: demo-actor.json']]],
+['CyberChef','cyberchef','CyberChef is the Swiss Army knife for data: it decodes, encodes and transforms text in one step.',[
+['Decode Base64','cyberchef From_Base64 aGVsbG8gUm9vdFg=','hello RootX'],
+['Encode Base64','cyberchef To_Base64 hello','aGVsbG8='],
+['Decode hex','cyberchef From_Hex 48 65 6c 6c 6f','Hello'],
+['Hash a word','cyberchef MD5 password','5f4dcc3b5aa765d61d8327deb882cf99']]],
+['Gitleaks','gitleaks','Gitleaks finds passwords and keys that were accidentally saved in code.',[
+['Look at the risky file','cat lab/app.py',''],
+['Scan the folder','gitleaks detect lab','Finding: generic API key~File: lab/app.py   Line: 1~Secret: AKIA************6789~1 leak found'],
+['Get a JSON report','gitleaks detect lab --report-format json','[{"RuleID":"generic-api-key","File":"lab/app.py","StartLine":1}]'],
+['Check staged changes','gitleaks protect --staged','No leaks found in staged changes (the secret was moved to an environment variable)']]],
+['Semgrep CE','semgrep','Semgrep reads your code and flags risky patterns before they reach production.',[
+['Scan with default rules','semgrep --config auto lab','1 finding: python.lang.security.hardcoded-secret (lab/app.py:1)'],
+['See rule details','semgrep --config auto lab --verbose','Rule: hardcoded-secret~Why: secrets in code can leak~Fix: use environment variables'],
+['Output JSON','semgrep --config auto lab --json','{"results":[{"check_id":"hardcoded-secret","path":"lab/app.py"}]}'],
+['Show only errors','semgrep --config auto lab --severity ERROR','1 finding (severity ERROR)']]],
+['Checkov','checkov','Checkov scans infrastructure code, such as Terraform, for insecure settings before anything is deployed.',[
+['Scan a folder','checkov -d iac','Passed checks: 8, Failed checks: 2~FAILED: CKV_AWS_20 S3 bucket allows public read~FAILED: CKV_AWS_18 S3 bucket has no access logging'],
+['Scan one file','checkov -f iac/main.tf','Passed: 4, Failed: 1~FAILED: CKV_AWS_20 S3 bucket allows public read'],
+['Skip a check','checkov -d iac --skip-check CKV_AWS_18','Passed checks: 8, Failed checks: 1'],
+['Compact output','checkov -d iac --compact','Failed: CKV_AWS_20, CKV_AWS_18 (2 of 10 checks)']]],
+['Hashcat','hashcat','Hashcat tests how strong passwords are by trying to recover them from their hashes. Use it only on your own lab data.',[
+['Read the hash','cat lab/hashes.txt',''],
+['Identify the hash type','hashcat --identify lab/hashes.txt','Possible: MD5 (mode 0)'],
+['Audit with a wordlist','hashcat -m 0 lab/hashes.txt wordlist.txt','5f4dcc3b5aa765d61d8327deb882cf99:password~Cracked 1/1'],
+['Show the result','hashcat -m 0 lab/hashes.txt --show','5f4dcc3b5aa765d61d8327deb882cf99:password~Lesson: use long, unique passwords and a slow hash such as bcrypt.']]]];
+TD.forEach(([n,t,intro,st])=>st.forEach(([x,cmd,out])=>{if(out)TOOL[qn(cmd)]=out.replace(/~/g,'\n')}));
+TD.forEach(([n,t])=>{const f=C[t];C[t]=a=>{const k=qn([t,...a].join(' '));return k in TOOL?TOOL[k]:f(a)}});
+{const nc=TD.map(([n,t,intro,st])=>({n,l:[{t:n+': hands-on',s:'Guided practice',h:'<p>'+intro+'</p><p>Do the steps in the Linux machine. The AI assistant explains every result.</p>',try:[],goal:/$^/,steps:st.map(([x,cmd])=>({x,h:cmd,c:{test:l=>qn(l)===qn(cmd)}}))}]})),oi=courses.findIndex(c=>c.n==='Free Security Tools');courses.splice(oi<0?courses.length:oi,oi<0?0:1,...nc)}
+// --- kali-style ls: colors and columns ---
+C.ls=a=>{const fl=a.filter(x=>x[0]==='-').join(''),t=a.find(x=>x[0]!=='-')||'.',n=get(norm(t));if(!n)return ER(`ls: cannot access '${t}': No such file or directory`);
+ let k;if(n.t==='f')k=[t];else{k=Object.keys(n.c);k=fl.includes('a')?['.','..',...k]:k.filter(x=>x[0]!=='.');k.sort((x,y)=>x.replace(/^\.+/,'').localeCompare(y.replace(/^\.+/,''),undefined,{sensitivity:'base'}))}
+ const ent=x=>n.t==='f'?n:(x==='.'||x==='..')?D({}):n.c[x],col=x=>{if(!TTY)return x;const e=ent(x);return e.t==='d'?'\u0001'+x+'\u0003':((+e.m[0])&1)?'\u0002'+x+'\u0003':x};
+ if(fl.includes('l')){const rows=k.map(x=>{const e=ent(x);return rwx(e.m,e.t==='d')+' '+(e.t==='d'?2:1)+' rootx rootx '+String(e.t==='f'?e.c.length:4096).padStart(5)+' Dec 24 19:52 '+col(x)});return(n.t==='d'?['total '+k.length*4,...rows]:rows).join('\n')}
+ if(!TTY)return k.join('\n');
+ const W=Math.max(30,Math.floor((($('#term').clientWidth||700)-24)/8.6)),nm=k.length,wd=(c,r)=>Array.from({length:c},(z,j)=>Math.max(0,...k.slice(j*r,j*r+r).map(x=>x.length)));let best=1;
+ for(let c=nm;c>=1;c--){const r=Math.ceil(nm/c);if(wd(c,r).reduce((s,w)=>s+w+2,-2)<=W){best=c;break}}
+ const r=Math.ceil(nm/best),ws=wd(best,r),out=[];for(let i=0;i<r;i++){let s='';for(let j=0;j<best;j++){const x=k[j*r+i];if(x===undefined)continue;s+=col(x)+(k[(j+1)*r+i]!==undefined&&j<best-1?' '.repeat(ws[j]-x.length+2):'')}out.push(s)}return out.join('\n')};
+// --- network fundamentals: commands and course ---
+const DNS={'lab-web01':'10.0.0.5','lab-db01':'10.0.0.9',gateway:'10.0.0.1',cyberlab:'10.0.0.2'};
+C.nslookup=a=>{const h=a[0];if(!h)return ER('Usage: nslookup <name>');return DNS[h]?'Server:  10.0.0.1\nAddress: 10.0.0.1#53\n\nName:    '+h+'\nAddress: '+DNS[h]:ER(`** server can't find ${h}: NXDOMAIN`)};
+C.dig=a=>{const h=a.find(x=>x[0]!=='-'&&x[0]!=='@');if(!h)return ER('Usage: dig <name>');return DNS[h]?';; ANSWER SECTION:\n'+h+'.  3600  IN  A  '+DNS[h]+'\n;; Query time: 4 msec\n;; SERVER: 10.0.0.1#53':';; status: NXDOMAIN'};
+C.traceroute=a=>{const t=a.find(x=>x[0]!=='-')||'';return /^(10\.0\.0\.\d+|lab-web01|lab-db01)$/.test(t)?'traceroute to '+t+', 30 hops max\n 1  gateway (10.0.0.1)  0.4 ms\n 2  '+(DNS[t]||t)+'  0.9 ms':ER('traceroute: only the lab network can be traced here')};
+C.arp=()=>'Address      HWaddress           Iface\n10.0.0.1     52:54:00:aa:00:01   eth0\n10.0.0.5     52:54:00:aa:00:05   eth0\n10.0.0.9     52:54:00:aa:00:09   eth0';
+{const ip0=C.ip,h0=C.hostname;C.ip=a=>a[0]==='route'||a[0]==='r'?'default via 10.0.0.1 dev eth0\n10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.2':ip0(a);C.ifconfig=()=>C.ip(['addr']);C.hostname=a=>a[0]==='-I'?'10.0.0.2':h0(a)}
+courses.splice(courses.findIndex(c=>c.n==='Advanced Linux')+1,0,{n:'Network Fundamentals',l:[
+['What is a network?','Devices that talk to each other',['ping -c 2 10.0.0.5','ip addr','hostname -I'],/^(ping|ip\s|hostname)/],
+['The OSI and TCP/IP models','Layers from cables to apps',['curl -I http://10.0.0.5','ss -tuln'],/^(curl|ss)\b/],
+['IP addresses and subnets','Addressing and /24 networks',['ip addr','ip route','arp -a'],/^(ip\s+route|arp)/],
+['Ports and protocols','TCP, UDP and services',['ss -tuln','nmap 10.0.0.5','nmap -p 22,80 10.0.0.5'],/^(ss|nmap)\b/],
+['DNS and DHCP','Names to addresses, automatic setup',['cat /etc/resolv.conf','nslookup lab-web01','dig lab-web01'],/^(nslookup|dig)\b/],
+['Routing and switching','How packets find their way',['ip route','traceroute 10.0.0.5','arp -a'],/^(traceroute|arp)\b/],
+['HTTP and web traffic','Requests, responses and headers',['curl -I http://10.0.0.5','curl http://10.0.0.5','tshark -i eth0 -c 3'],/^curl\b/],
+['Firewalls, NAT and VPNs','Controlling and protecting traffic',['nmap -p 22,80,443 10.0.0.5','ss -tuln'],/^nmap\s+-p/],
+['Troubleshooting','Find where the connection breaks',['ping -c 2 10.0.0.5','traceroute 10.0.0.5','nslookup lab-web01','curl -I http://10.0.0.5'],/^(traceroute|nslookup|dig)\b/]].map(([t,s,tr,g])=>({t,s,ai:1,try:tr,goal:g}))});
+// --- all the types of cybersecurity ---
+{const CT=[['Types of Cybersecurity',['Network security','Application security','Cloud security','Endpoint security','Identity and access management','Data security','IoT and OT security','Human and physical security']],
+['Network Security',['Firewalls and segmentation','Intrusion detection and prevention','VPNs and secure remote access','Wireless security']],
+['Endpoint Security',['Antivirus and EDR','Patching and hardening','Device encryption','Spotting suspicious processes']],
+['Identity and Access Management',['Authentication and MFA','Authorization and least privilege','Single sign-on and passwordless','Privileged access management']],
+['Data Security and Privacy',['Classifying data','Encryption at rest and in transit','Data loss prevention','Privacy laws such as GDPR']],
+['Mobile Security',['Mobile threats','App permissions and stores','Mobile device management','Securing mobile apps']],
+['IoT Security',['IoT risks','Firmware and updates','Isolating devices on the network','Monitoring smart devices']],
+['OT and ICS Security',['What OT and ICS are','Industrial protocols','Segmenting plant networks','Incident response in industry']],
+['Email Security',['Phishing and spoofing','SPF, DKIM and DMARC','Email filtering','Reporting and response']],
+['Application Security',['Secure coding basics','Code review and SAST','Dependency scanning','Security testing in CI/CD']],
+['API Security',['API risks','Authentication for APIs','Rate limiting and validation','Testing APIs safely']],
+['DevSecOps',['Shift-left security','Secrets management','Container and pipeline security','Infrastructure as code scanning']],
+['Digital Forensics',['Evidence handling','Disk and memory forensics','Log and timeline analysis','Writing a forensic report']],
+['Threat Intelligence',['Types of threat intelligence','Indicators of compromise','MITRE ATT&CK','Sharing intelligence']],
+['Vulnerability Management',['Finding vulnerabilities','Scoring with CVSS','Prioritizing fixes','Patch management']],
+['Penetration Testing',['Planning a test','Testing methodology','Reporting findings','Retesting and fixes']],
+['Red Team and Blue Team',['Red team goals','Blue team defense','Purple teaming','Adversary emulation concepts']],
+['Zero Trust Security',['Zero trust principles','Micro-segmentation','Continuous verification','Planning a zero trust move']],
+['Governance, Risk and Compliance',['Policies and standards','Risk assessment','Audits and compliance','Security awareness programs']],
+['Security Architecture',['Defense in depth','Threat modeling','Secure design patterns','Resilience and recovery']],
+['Supply Chain Security',['Third-party risk','Software bills of materials','Securing build pipelines','Vendor assessments']],
+['AI and Machine Learning Security',['AI attack types','Prompt injection and data leaks','Securing ML pipelines','Using AI for defense']],
+['Blockchain Security',['How blockchains work','Wallet and key safety','Smart contract risks','Auditing basics']],
+['Physical Security',['Access control for buildings','Surveillance and alarms','Securing hardware','Insider threats']],
+['Social Engineering',['Phishing and vishing','Pretexting and tailgating','Building a human firewall','Running awareness training']],
+['Cyber Law and Ethics',['Computer crime laws','Ethics for security professionals','Responsible disclosure','Privacy and consent']]];
+ courses.push(...CT.map(([n,ts])=>({n,l:ts.map(t=>L(t,n))})))}
+function echo(line){const m=line.match(/^echo\s+(.*?)\s*(>>?)\s*(\S+)$/);const txt=s=>s.replace(/^(["'])(.*)\1$/,'$2');if(!m)return line.replace(/^echo\s*/,'').replace(/["']/g,'');const p=norm(m[3]),n=p.pop(),par=get(p);if(!par||par.t!=='d')return['e','bash: '+m[3]+': No such file or directory'];if(m[2]==='>>'&&par.c[n])par.c[n].c+=txt(m[1])+'\n';else par.c[n]=F(txt(m[1])+'\n');return''}
+function line(txt,cls){const d=document.createElement('div');if(cls)d.className=cls;
+ if(/[\u0001\u0002]/.test(txt)){txt.split(/([\u0001\u0002][^\u0003]*\u0003)/).forEach(p=>{if(!p)return;if(p[0]==='\u0001'||p[0]==='\u0002'){const s=document.createElement('span');s.className=p[0]==='\u0001'?'cd':'cx';s.textContent=p.slice(1,-1);d.append(s)}else d.append(p)})}else d.textContent=txt;
+ $('#out').append(d)}
+function setPrompt(){$('#pl').textContent='┌──(rootx㉿cyberlab)-['+pathStr()+']'}
+function line_old(txt,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;$('#out').append(d)}
+function run(raw){if(gated()){pay();return}const l=raw.trim();line('┌──(rootx㉿cyberlab)-['+pathStr()+']','kp');line('','');const o=$('#out').lastChild;o.innerHTML='<span class="kp">└─$</span> ';o.append(l);
+ if(!l)return;hist.push(l);hi=hist.length;let r;const tk=(l.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>x.replace(/^(["'])(.*)\1$/,'$2'));
+ if(tk[0]==='clear'){$('#out').innerHTML='';}else{try{r=pipe(l)}catch(e){r=['e','error: '+e.message]}
+  if(Array.isArray(r))line(r[1],'e');else if(r)line(r)}
+ recent.push('$ '+l+(typeof r==='string'?'\n'+r.replace(/[\u0001-\u0003]/g,'').slice(0,200):Array.isArray(r)?'\n'+r[1]:''));recent=recent.slice(-6);
+ setPrompt();
+ const L0=lessons[cur];if(L0.steps&&!Array.isArray(r)){const n=prog[dk(cur)]||0,st=L0.steps[n];if(st&&st.c.test(l)){prog[dk(cur)]=n+1;if(n+1===L0.steps.length){done.add(dk(cur));save()}saveP();show();ask('The student just finished step '+(n+1)+' of the lesson "'+L0.t+'" ('+st.x+') by running: '+l+'. In under 60 words and plain words, say what the command did and what the output means, then what the next step teaches.',true);if(gated())setTimeout(pay,700)}}
+ if(!done.has(dk(cur))&&lessons[cur].goal.test(l)&&!(Array.isArray(r))){done.add(dk(cur));save();show();if(gated())setTimeout(pay,700)} $('#term').scrollTop=1e6}
+$('#cmd').addEventListener('keydown',e=>{const c=e.target;if(e.key==='Enter'){run(c.value);c.value=''}else if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);c.value=hist[hi]||'';e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);c.value=hist[hi]||''}});
+$('#term').onclick=()=>$('#cmd').focus();
+setPrompt();line('RootX Cyber Lab Linux machine (simulated). Type help to start.');
+// --- AI assistant ---
+let sample,chat=[];
+const sugs=[];
+sugs.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>ask(s);$('#sug').append(b)});
+function bubble(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('#chat').append(d);$('#chat').scrollTop=1e6;return d}
+bubble('Hi, how can I help?','a');
+async function ask(text,quiet,cont){text=text.trim();if(!text||uk==='guest')return;if(!quiet&&/^continue\.?$/i.test(text)){bubble(text,'u');$('#q').value='';goNext();return}$('#q').value='';if(!quiet)bubble(text,'u');const out=bubble('Thinking…','a');
+ try{sample=sample||await claude.use('sample');if(!sample){out.textContent='The assistant needs to be opened inside Claude. The lessons and terminal still work.';return}
+  const l=lessons[cur];const hs=chat.slice(-6).map(m=>m.r+': '+m.t).join('\n');
+  const p='You are the AI tutor inside RootX Cyber Lab, a beginner Linux learning site. Reply in '+lang+' unless the student writes in another language, then reply in theirs. Keep commands, tool names and code in English. Be friendly and very short and simple (at most 80 words, or 120 when teaching a lesson), use short examples, and only teach safe, defensive, educational material. The student is taking the course "'+courses[ci].n+'", lesson "'+l.t+'"; keep offensive-security topics conceptual and tied to authorized labs ('+l.s+'). Their practice terminal is a simulation supporting only: pwd ls cd cat head wc grep mkdir touch cp mv rm echo chmod whoami hostname uname date clear, plus simulated demos of 19 security tools (the command tools lists them). Pipes (|) and redirection (> >>) work, and these advanced commands are also simulated: find, grep with -r -v -c, sort, uniq, cut, tr, sed s/old/new/, awk with {print $1}, tail, ps, top, kill, systemctl, df, free, du, ip addr, ss, ping, curl, id, sudo, chown, tar, history, which, env, explain. Always explain in short, simple words as if to a beginner: short sentences, no jargon unless you explain it, one tiny example. When asked about a command, give one line on what it does, then each part in a few words. Their recent terminal activity:\n'+(recent.join('\n')||'(none)')+'\n\nConversation so far:\n'+hs+'\n\nStudent: '+text;
+  const r=await sample([{role:'user',content:p}],{cache:false,onText:({text:t})=>{out.textContent=t;$('#chat').scrollTop=1e6}});
+  out.textContent=r.text;chat.push({r:'Student',t:text},{r:'Tutor',t:r.text});if(cont)addCont()}
+ catch(e){const c=e&&e.code;out.textContent=c==='not_granted'?'Assistant access was declined. Allow it from the artifact’s Permissions menu.':c==='rate_limited'?(e.reason==='usage_limit'?'The AI usage limit was reached. Try again later.':'Too many requests. Wait a moment and try again.'):(c==='sampling_disabled'||c==='capability_disabled'||c==='not_declared')?'AI is turned off for this page ('+c+').':c==='session_expired'?'The session expired. Reload the page.':'The assistant is unavailable ('+(c||(e&&e.message)||'unknown error')+').'}}
+$('#send').onclick=()=>ask($('#q').value);$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')ask(e.target.value)});
+// --- login (demo: stored in this browser) ---
+const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hp(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+let users={},mode='in';try{users=JSON.parse(localStorage.getItem('rx-users')||'{}')}catch(e){}
+function setMode(m){mode=m;$('#m1').setAttribute('aria-pressed',m==='in');$('#m2').setAttribute('aria-pressed',m==='up');$('#cl').hidden=m==='in';$('#as').textContent=m==='in'?'Log in':'Sign up';$('#ap').autocomplete=m==='in'?'current-password':'new-password';$('#ae').textContent=''}
+$('#m1').onclick=()=>setMode('in');$('#m2').onclick=()=>setMode('up');
+function enter(n){uk=n;try{localStorage.setItem('rx-session',n)}catch(e){}try{done=new Set(JSON.parse(localStorage.getItem(dkey())||'[]'))}catch(e){done=new Set()}
+ try{prog=JSON.parse(localStorage.getItem('rx-prog:'+uk)||'{}');plan=localStorage.getItem('rx-plan:'+uk)||'free';pterm=localStorage.getItem('rx-term:'+uk)||'month'}catch(e){prog={};plan='free'}
+ $('#auth').hidden=true;$('#wh').hidden=false;$('#mn').hidden=false;$('#gb').hidden=true;badge();$('#af').reset();ci=0;lessons=courses[0].l;cur=0;started=false;AS.hidden=true;show()}
+$('#lo').onclick=()=>{try{localStorage.removeItem('rx-session')}catch(e){}uk='guest';done=new Set();$('#wh').hidden=true;$('#mn').hidden=true;$('#gb').hidden=false;started=false;AS.hidden=true;ci=0;lessons=courses[0].l;cur=0;show();setMode('in');$('#au').focus()};
+$('#af').onsubmit=async e=>{e.preventDefault();const n=$('#au').value.trim().toLowerCase(),p=$('#ap').value,er=$('#ae');er.textContent='';
+ if(!/^[a-z0-9_.@+-]{3,40}$/.test(n))return er.textContent='Use 3 to 40 letters, numbers or . _ @ + - (no spaces).';
+ try{if(mode==='up'){if(p.length<8)return er.textContent='Password needs at least 8 characters.';if(p!==$('#ac').value)return er.textContent='Passwords don’t match.';if(users[n])return er.textContent='That username is already taken on this device.';
+  const s=hex(crypto.getRandomValues(new Uint8Array(16)));users[n]={s,h:await hp(p,s)};try{localStorage.setItem('rx-users',JSON.stringify(users))}catch(x){delete users[n];return er.textContent='This browser blocked saving the account.'}enter(n)}
+ else{const u=users[n];if(!u||await hp(p,u.s)!==u.h)return er.textContent='Wrong username or password.';enter(n)}}catch(x){er.textContent='Login needs a secure (https) page.'}};
+let ss=null;try{ss=localStorage.getItem('rx-session')}catch(e){}
+// --- languages ---
+let lang='English';try{lang=localStorage.getItem('rx-lang')||'English'}catch(e){}
+const LG='English|Español (Spanish)|Français (French)|Deutsch (German)|Português (Portuguese)|Italiano (Italian)|Nederlands (Dutch)|Русский (Russian)|Українська (Ukrainian)|Polski (Polish)|Türkçe (Turkish)|العربية (Arabic)|עברית (Hebrew)|فارسی (Persian)|اردو (Urdu)|پښتو (Pashto)|हिन्दी (Hindi)|বাংলা (Bengali)|தமிழ் (Tamil)|తెలుగు (Telugu)|मराठी (Marathi)|ગુજરાતી (Gujarati)|ਪੰਜਾਬੀ (Punjabi)|മലയാളം (Malayalam)|ಕన್ನಡ (Kannada)|नेपाली (Nepali)|සිංහල (Sinhala)|ไทย (Thai)|Tiếng Việt (Vietnamese)|Bahasa Indonesia (Indonesian)|Bahasa Melayu (Malay)|Filipino|简体中文 (Chinese Simplified)|繁體中文 (Chinese Traditional)|日本語 (Japanese)|한국어 (Korean)|Kiswahili (Swahili)|አማርኛ (Amharic)|Hausa|Yorùbá (Yoruba)|isiZulu (Zulu)|Afrikaans|Soomaali (Somali)|Ελληνικά (Greek)|Română (Romanian)|Magyar (Hungarian)|Čeština (Czech)|Svenska (Swedish)|Norsk (Norwegian)|Dansk (Danish)|Suomi (Finnish)|Oʻzbek (Uzbek)|Қазақша (Kazakh)|Հայերեն (Armenian)|ქართული (Georgian)|Azərbaycanca (Azerbaijani)|မြန်မာ (Burmese)|ខ្មែរ (Khmer)|Монгол (Mongolian)|Català (Catalan)|Български (Bulgarian)|Srpski (Serbian)|Hrvatski (Croatian)|Slovenčina (Slovak)|Lietuvių (Lithuanian)|Latviešu (Latvian)|Eesti (Estonian)|Íslenska (Icelandic)|Gaeilge (Irish)|Cymraeg (Welsh)|Esperanto'.split('|');
+$('#lang').textContent=lang;
+const setLang=v=>{v=v.trim()||'English';try{localStorage.setItem('rx-lang',v)}catch(e){}location.reload()};
+let ALLC=null;const nat=new Map();
+function allLangs(){if(ALLC)return ALLC;try{const en=new Intl.DisplayNames(['en'],{type:'language',fallback:'none'}),L='abcdefghijklmnopqrstuvwxyz',seen=new Set(),out=[];
+  for(const a of L)for(const b of L){const cs=[a+b];for(const c of L)cs.push(a+b+c);for(const c of cs){let n;try{n=en.of(c)}catch(e){continue}if(!n||n===c||seen.has(n))continue;seen.add(n);out.push([n,c])}}
+  ALLC=out.sort((x,y)=>x[0].localeCompare(y[0]))}catch(e){ALLC=LG.map(x=>[x,''])}return ALLC}
+const langLbl=([n,c])=>{if(!c)return n;if(!nat.has(c)){let v='';try{v=new Intl.DisplayNames([c],{type:'language',fallback:'none'}).of(c)||''}catch(e){}nat.set(c,v)}const v=nat.get(c);return v&&v.toLowerCase()!==n.toLowerCase()?n+' ('+v+')':n};
+function lgList(q){const l=$('#lgl');l.innerHTML='';q=q.toLowerCase();const A=allLangs();$('#lgq').placeholder='Search';
+ const r=A.map(langLbl).filter(x=>x.toLowerCase().includes(q));r.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>setLang(x);l.append(b)});
+ if(!r.length&&q){const b=document.createElement('button'),v=$('#lgq').value.trim();b.textContent='Use “'+v+'”';b.onclick=()=>setLang(v);l.append(b)}}
+$('#lang').onclick=()=>{$('#lgm').hidden=false;$('#lgq').value='';lgList('');$('#lgq').focus()};
+$('#lgq').oninput=()=>lgList($('#lgq').value);
+$('#lgq').onkeydown=e=>{if(e.key==='Enter')setLang($('#lgq').value)};
+$('#lgu').onclick=()=>{const v=$('#lgq').value.trim();if(v)setLang(v)};
+$('#lgx').onclick=()=>{$('#lgm').hidden=true};
+const isEn=()=>/^english/i.test(lang),tcache={},tdone=new Set();let xt,xbusy=false,pend=false,xdead=false,lbl=false;
+if(/arab|hebrew|persian|farsi|urdu|pashto|kurdish|sindhi|yiddish|العربية|עברית|فارسی|اردو|پښتو/i.test(lang))document.documentElement.dir='rtl';
+async function xlate(){if(isEn()||xbusy||xdead)return;xbusy=true;
+ try{sample=sample||await claude.use('sample');if(!sample){xdead=true;return}
+  const it=[];
+  if(!lbl){lbl=true;it.push({t:'Linux machine',set:v=>document.documentElement.style.setProperty('--l1',JSON.stringify(v))},{t:'AI assistant',set:v=>document.documentElement.style.setProperty('--l2',JSON.stringify(v))},{t:'Ask about this lesson or a command',set:v=>{$('#q').placeholder=v}})}
+  ['#lesson','#nav','#pw','#auth','header','#sug','#drn','#cm'].forEach(q=>document.querySelectorAll(q).forEach(r=>{
+   const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;
+   while(n=w.nextNode()){const nd=n,t=nd.nodeValue.trim(),p=nd.parentElement;
+    if(!t||tdone.has(t)||!/\p{L}/u.test(t)||p.closest('code,#lang,option,script,style')||(p.closest('.brand')&&!p.closest('small'))||(p.closest('.chip')&&!p.closest('#sug')))continue;
+    it.push({t,set:v=>{nd.nodeValue=v}})}
+   r.querySelectorAll('option').forEach(o=>{const t=o.text;if(t&&!tdone.has(t))it.push({t,set:v=>{o.text=v}})})}));
+  const need=[...new Set(it.map(x=>x.t))].filter(t=>!tcache[t]);
+  for(let i=0;i<need.length;i+=60){const ch=need.slice(i,i+60);
+   const r=await sample.json('Translate every string in this JSON array into '+lang+'. Keep brand and tool names (RootX, Nmap, Linux, Wireshark), commands, numbers and symbols unchanged. Return only a JSON array of the same length and order.\n'+JSON.stringify(ch));
+   if(Array.isArray(r)&&r.length===ch.length)ch.forEach((t,j)=>{tcache[t]=String(r[j])})}
+  it.forEach(x=>{const v=tcache[x.t];if(v){x.set(v);tdone.add(v)}})
+ }catch(e){xdead=true}
+ xbusy=false;if(pend&&!xdead){pend=false;xt=setTimeout(xlate,200)}}
+// --- owner dashboard: stored separately from learner data ---
+let DB=null,ME=null,OWNER=false,custom=[];
+const NB=courses.length,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let inDash=false,started=false;const AS=document.querySelector('aside');
+function begin(){if(uk==='guest'){openAuth('up');return}if(!started){started=true;AS.hidden=false}}
+function home(){const a=$('#lesson');a.innerHTML='<h1>Choose a course</h1><p class="sub">Pick a course to begin. The Linux machine and AI assistant open when you start.</p>';
+ const s=document.createElement('input'),l=document.createElement('div');s.id='cs';s.placeholder='Search';s.setAttribute('aria-label','Search courses');l.id='cl';a.append(s,l);
+ const draw=()=>{l.innerHTML='';const q=s.value.toLowerCase();courses.forEach((c,i)=>{if(!c.n.toLowerCase().includes(q))return;const b=document.createElement('button');b.textContent=c.n;b.onclick=()=>{begin();ci=i;lessons=courses[i].l;cur=0;show();introC();scrollTo(0,0)};l.append(b)})};s.oninput=draw;draw()}
+function park(){document.querySelector('.mn').append(AS);inDash=false;AS.hidden=!started}
+function embed(d){const ph=document.createElement('div');d.append(E('h3','Linux machine and AI assistant'),E('p','The same machine and tutor your learners use. Here it has no free-trial limits, so you can test lessons and commands.'),ph);ph.append(AS);AS.hidden=false;inDash=true}
+const E=(t,x,c)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const meRec=()=>({name:uk,plan,term:pterm,lessons:done.size,steps:prog['0:0']||0,lang,seen:Date.now(),dn:[...done],pr:prog});
+async function sync(){if(!DB||!ME||uk==='guest')return;try{await DB.doc('learners/'+ME).set(meRec())}catch(e){}}
+function learnerView(d,r,backTxt,backFn){if(backFn)park();d.innerHTML='';const bb=E('button',backTxt,'next');bb.onclick=backFn;const dn=new Set(r.dn||[]),pr=r.pr||{};
+ d.append(...(backFn?[bb]:[]),E('h2',(r.name||'Learner')+'\u2019s dashboard'),E('p',(r.plan==='pro'?'Pro '+(r.term==='year'?'yearly':'monthly'):'Free trial')+(r.lang?' \u00b7 '+r.lang:'')+(r.seen?' \u00b7 last active '+new Date(r.seen).toLocaleDateString():'')));
+ let tot=0,fin=0;const info=courses.map((c,i)=>{const L=c.l,st=L[0]&&L[0].steps,N=st?L[0].steps.length:L.length,n=st?(pr[i+':0']||0):L.filter((x,j)=>dn.has(i+':'+j)).length;tot+=N;fin+=n;return[c.n,n,N,st]});
+ const kp=E('div',null,'kp');[['Overall progress',(tot?Math.round(fin/tot*100):0)+'%'],['Lessons completed',dn.size],['Plan',r.plan==='pro'?'Pro':'Free trial']].forEach(([k,v])=>{const c=E('div');c.append(E('b',v),E('span',k));kp.append(c)});d.append(kp,E('h3','Progress by course'));
+ info.forEach(([nm,n,N,st])=>{const row=E('div');row.style.margin='12px 0';row.append(E('div',nm+' \u00b7 '+n+' of '+N+(st?' steps':' lessons')+(r.plan!=='pro'&&n>=fr(N)?' \u00b7 free part used':'')));
+  const bar=E('div',null,'bar'),f=E('i');bar.style.cssText='width:100%;max-width:420px;margin-top:4px';f.style.width=(N?n/N*100:0)+'%';bar.append(f);row.append(bar);d.append(row)})}
+$('#mydb').onclick=()=>{const d=$('#dash');d.hidden=false;learnerView(d,meRec(),'Back to learning',()=>{d.hidden=true})};
+(async()=>{try{const u=await claude.use('user');if(u){OWNER=await u.isOwner();ME=await u.id()}}catch(e){}
+ try{DB=await claude.use('db')}catch(e){}
+ try{if(DB){const s=await DB.doc('settings/site').get();if(s.exists)Object.assign(S,s.data())}else if(OWNER)Object.assign(S,JSON.parse(localStorage.getItem('rx-owner')||'{}'))}catch(e){}
+ try{if(DB){const c=await DB.doc('content/courses').get();if(c.exists)custom=c.data().list||[]}else if(OWNER)custom=JSON.parse(localStorage.getItem('rx-courses')||'[]');applyCustom()}catch(e){}
+ ownerGate();setTerm(term);if(uk!=='guest'){show();sync()}})();
+let dtab='overview',ownerMode=location.hash==='#owner';
+function ownerGate(){const on=OWNER&&ownerMode,d=$('#dash');$('#dbtn').hidden=!on;$('#dbtn').textContent='Back to site';
+ if(on&&!d.dataset.o){d.dataset.o=1;d.hidden=false;renderDash()}else if(!on&&d.dataset.o){park();d.hidden=true;delete d.dataset.o}}
+$('#dbtn').onclick=()=>{ownerMode=false;try{location.hash=''}catch(e){}ownerGate()};
+function openAuth(m){setMode(m);$('#ae').textContent='';$('#auth').hidden=false;$('#au').focus()}
+$('#bl').onclick=()=>openAuth('in');$('#bs').onclick=()=>openAuth('up');$('#ax').onclick=()=>{$('#auth').hidden=true};
+$('#own').onclick=()=>{if(!OWNER){$('#ae').textContent='Only the site owner can open the owner dashboard.';return}ownerMode=true;try{location.hash='#owner'}catch(e){}ownerGate()};
+addEventListener('hashchange',()=>{ownerMode=location.hash==='#owner';ownerGate()});
+{let n=0,t=0;document.querySelector('header svg').onclick=()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;ownerMode=true;try{location.hash='#owner'}catch(e){}ownerGate()}}}
+function applyCustom(){courses.length=NB;custom.forEach(c=>courses.push({n:c.n,l:c.l.map(x=>({t:x.t,s:x.s||'',h:x.h?x.h.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>').join(''):'',ai:1,try:[],goal:/$^/}))}));if(ci>=courses.length){ci=0;lessons=courses[0].l;cur=0}}
+async function saveC(){applyCustom();try{if(DB)await DB.doc('content/courses').set({list:custom});else localStorage.setItem('rx-courses',JSON.stringify(custom))}catch(e){return false}if(uk!=='guest')show();return true}
+function parseC(t,name){try{if(/\.json$/i.test(name)||/^\s*[\[{]/.test(t)){let j=JSON.parse(t);if(!Array.isArray(j))j=j.courses||[j];return j.filter(c=>c&&c.n&&Array.isArray(c.l)).map(c=>({n:String(c.n).slice(0,80),l:c.l.filter(x=>x&&x.t).map(x=>({t:String(x.t).slice(0,120),s:String(x.s||'').slice(0,160),h:String(x.h||'').slice(0,8000)}))}))}}catch(e){return[]}
+ const out=[];let c=null,l=null;t.split(/\r?\n/).forEach(line=>{let m;if(m=line.match(/^#\s+(.+)/)){c={n:m[1].trim().slice(0,80),l:[]};out.push(c);l=null}else if(m=line.match(/^##\s+(.+)/)){if(!c){c={n:'My course',l:[]};out.push(c)}l={t:m[1].trim().slice(0,120),s:'',h:''};c.l.push(l)}else if(l)l.h+=(l.h?'\n':'')+line});
+ out.forEach(c=>c.l.forEach(x=>{x.h=x.h.trim().slice(0,8000)}));return out.filter(c=>c.l.length)}
+function courseUI(d){const el=(t,x,c)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ d.append(el('h3','Courses'),el('p','Your own courses appear after the built-in ones and follow the same free-trial rule. Adding a lesson with an existing course name and lesson title updates it.'));
+ const cf=el('div',null,'cf'),F=(l,t)=>{const lb=el('label',l),i=el(t);lb.append(i);cf.append(lb);return i};
+ const i0=F('Course name','input'),i1=F('Lesson title','input'),i2=F('Subtitle (optional)','input'),ta=F('Lesson text (leave empty and the AI tutor teaches it)','textarea');
+ const ab=el('button','Add or update lesson','next'),ms=el('span','');
+ ab.onclick=async()=>{const cn=i0.value.trim(),lt=i1.value.trim();if(!cn||!lt){ms.textContent='Course name and lesson title are required.';return}
+  let c=custom.find(x=>x.n===cn);if(!c){c={n:cn,l:[]};custom.push(c)}const L={t:lt,s:i2.value.trim(),h:ta.value.trim().slice(0,8000)},k=c.l.findIndex(x=>x.t===lt);if(k>=0)c.l[k]=L;else c.l.push(L);
+  if(await saveC())renderDash();else ms.textContent='Could not save to the shared database.'};
+ cf.append(ab,ms);d.append(cf);
+ const up=el('input');up.type='file';up.accept='.json,.md,.txt';
+ up.onchange=async()=>{const f=up.files[0];if(!f)return;let t='';try{t=await f.text()}catch(e){ms.textContent='Could not read that file.';return}
+  const got=parseC(t,f.name);if(!got.length){ms.textContent='No courses found. Use the JSON or Markdown format below.';return}
+  got.forEach(n=>{const c=custom.find(x=>x.n===n.n);if(!c)custom.push(n);else n.l.forEach(L=>{const k=c.l.findIndex(x=>x.t===L.t);if(k>=0)c.l[k]=L;else c.l.push(L)})});
+  if(await saveC())renderDash();else ms.textContent='Could not save to the shared database.'};
+ const ul=el('label','Upload a file (.json, .md or .txt)','up');ul.append(up);d.append(ul,el('p','Markdown: "# Course name", "## Lesson title", then the lesson text. JSON: [{"n":"Course","l":[{"t":"Lesson","s":"Subtitle","h":"Text"}]}]'));
+ custom.forEach((c,n)=>{const row=el('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0';row.append(el('b',c.n+' ('+c.l.length+' lessons)'));
+  const dc=el('button','Delete course','chip');dc.onclick=async()=>{custom.splice(n,1);await saveC();renderDash()};row.append(dc);
+  c.l.forEach((x,j)=>{const eb=el('button','Edit: '+x.t,'chip'),xb=el('button','\u00d7','chip');xb.setAttribute('aria-label','Delete lesson '+x.t);
+   eb.onclick=()=>{i0.value=c.n;i1.value=x.t;i2.value=x.s||'';ta.value=x.h||'';i1.focus()};xb.onclick=async()=>{c.l.splice(j,1);if(!c.l.length)custom.splice(n,1);await saveC();renderDash()};row.append(eb,xb)});d.append(row)})}
+async function renderDash(){const root=$('#dash');park();root.innerHTML='';let d=root;
+ const el=(t,x,c)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ let rows=[],src='this browser only (learners on other devices appear only through the shared database)';
+ try{if(DB){const q=await DB.collection('learners').get();if(q.docs.length){rows=q.docs.map(x=>x.data());src='the shared database'}}}catch(e){}
+ if(!rows.length)rows=Object.keys(users).map(n=>{let dn=[],pr={};try{dn=JSON.parse(localStorage.getItem('rx-done:'+n)||'[]');pr=JSON.parse(localStorage.getItem('rx-prog:'+n)||'{}')}catch(e){}return{name:n,plan:localStorage.getItem('rx-plan:'+n)||'free',term:localStorage.getItem('rx-term:'+n)||'month',lessons:dn.length,steps:pr['0:0']||0,lang:'',seen:0,dn,pr}});
+ const pro=rows.filter(r=>r.plan==='pro'),mrr=pro.reduce((a,r)=>a+(r.term==='year'?S.py/12:S.pm),0);
+ root.append(el('h2','Owner dashboard'),el('p','Learner data comes from '+src+'.'));
+ const TN=[['overview','Overview'],['students','Students'],['courses','Courses'],['settings','Pricing'],['practice','Practice']],secs={},tbar=el('div',null,'dt');
+ const tabSync=()=>{TN.forEach(([k],i)=>{secs[k].hidden=k!==dtab;tbar.children[i].setAttribute('aria-pressed',k===dtab)})};
+ TN.forEach(([k,n])=>{const b=el('button',n);b.onclick=()=>{dtab=k;tabSync()};tbar.append(b);secs[k]=el('div',null,'dsec')});
+ root.append(tbar,...TN.map(([k])=>secs[k]));tabSync();
+ const kp=el('div',null,'kp');[['Learners',rows.length],['Free trial',rows.length-pro.length],['Pro',pro.length],['Monthly recurring revenue','$'+Math.round(mrr)]].forEach(([k,v])=>{const c=el('div');c.append(el('b',v),el('span',k));kp.append(c)});secs.overview.append(kp);d=secs.practice;embed(d);d=secs.settings;
+ d.append(el('h3','Free trial and prices'));const st=el('div',null,'set');
+ const fi=[['Free part of each course (%)','free'],['Monthly price ($)','pm'],['Yearly price ($)','py']].map(([l,k])=>{const lb=el('label',l),i=el('input');i.type='number';i.value=S[k];lb.append(i);st.append(lb);return i});
+ const sb=el('button','Save','next'),ms=el('span','');
+ sb.onclick=async()=>{const v={free:+fi[0].value,pm:+fi[1].value,py:+fi[2].value};if(!(v.free>=1&&v.free<=100&&v.pm>0&&v.py>0)){ms.textContent='Enter valid numbers (free part from 1 to 100).';return}
+  Object.assign(S,v);try{if(DB)await DB.doc('settings/site').set(v);else localStorage.setItem('rx-owner',JSON.stringify(v));ms.textContent='Saved.'}catch(e){ms.textContent='Could not save to the shared database.'}setTerm(term);show()};
+ st.append(sb,ms);d.append(st);d=secs.courses;courseUI(d);d=secs.students;
+ if(!rows.length){d.append(el('p','No learners yet.'));return}
+ const tw=el('div',null,'tw'),tb=document.createElement('table'),h0=document.createElement('tr'),panel=el('div',null,'sp');
+ ['Username','Plan','Lessons done','Nmap steps','Language','Last active'].forEach(h=>h0.append(el('th',h)));tb.append(h0);
+ rows.forEach(r=>{const tr=document.createElement('tr');[r.name,r.plan==='pro'?'Pro '+(r.term==='year'?'yearly':'monthly'):'Free trial',r.lessons,r.steps+'/'+NM.steps.length,r.lang||'-',r.seen?new Date(r.seen).toLocaleDateString():'-'].forEach((v,k)=>{const td=el('td',k?v:null);if(!k){const b=el('button',v,'chip');b.onclick=()=>{learnerView(panel,r);panel.scrollIntoView({behavior:'smooth'})};td.append(b)}tr.append(td)});tb.append(tr)});
+ tw.append(tb);d.append(tw,el('p','Tap a name to open that student\u2019s dashboard below.'),panel);if(rows[0])learnerView(panel,rows[0])}
+const introd=new Set();
+function introC(){if(introd.has(ci))return;introd.add(ci);const c=courses[ci],l=c.l[0];taught.add(ci+':0');
+ ask('The student just picked the course "'+c.n+'". In under 90 words and simple words: say in one sentence what the course teaches, then explain the first lesson "'+l.t+'" briefly'+(l.steps?', then tell them to run this command in the Linux machine: '+l.steps[0].h:'')+'. End with: Press Continue for the next part.',true,true)}
+function addCont(){const b=document.createElement('button');b.className='next';b.style.cssText='align-self:flex-start;margin:0';b.textContent='Continue';b.onclick=()=>{b.remove();goNext()};$('#chat').append(b);$('#chat').scrollTop=1e6}
+function goNext(){begin();const l0=lessons[cur];
+ if(l0&&l0.steps){show();const n=prog[dk(cur)]||0,st=l0.steps[n];if(st)ask('Tell the student in one or two short sentences what to do next: '+st.x+', by running the command '+st.h+' in the Linux machine.',true,true);return}
+ if(cur<lessons.length-1)cur++;show();auto()}
+function goLearn(){begin();let i=lessons.findIndex((x,j)=>!done.has(dk(j)));if(i<0)i=0;cur=i;show();const l=lessons[cur];
+ if(l.steps){const n=prog[dk(cur)]||0,st=l.steps[n];if(st)ask('Tell the student in one or two short sentences what to do next: '+st.x+', by running the command '+st.h+' in the Linux machine.',true)}else auto()}
+// --- main menu ---
+const closeDr=()=>{$('#dr').hidden=true;$('#mn').setAttribute('aria-expanded','false')};
+function leaveDash(){const d=$('#dash');if(!d.hidden&&!d.dataset.o){park();d.hidden=true}}
+function coursesModal(mine){const m=$('#cm'),l=$('#cml');$('#cmt').textContent=mine?'My courses':'Courses';l.innerHTML='';
+ const cnt=i=>{const L=courses[i].l,st=L[0]&&L[0].steps;return st?[(prog[i+':0']||0),L[0].steps.length]:[L.filter((x,j)=>done.has(i+':'+j)).length,L.length]};
+ const idx=courses.map((c,i)=>i).filter(i=>!mine||cnt(i)[0]>0);
+ if(!idx.length){const p=document.createElement('p');p.textContent='You have not started a course yet. Open Courses to pick one.';l.append(p)}
+ idx.forEach(i=>{const[n,N]=cnt(i),b=document.createElement('button');b.textContent=courses[i].n+(mine?' \u00b7 '+n+' of '+N:'');
+  b.onclick=()=>{begin();m.hidden=true;leaveDash();ci=i;lessons=courses[i].l;cur=0;show();introC();scrollTo(0,0)};l.append(b)});m.hidden=false}
+$('#cmx').onclick=()=>{$('#cm').hidden=true};
+$('#mn').onclick=()=>{const b=$('#drn');b.innerHTML='';const t=document.createElement('b');t.textContent=uk;const s=document.createElement('small');s.textContent=plan==='pro'?'Pro '+(pterm==='year'?'yearly':'monthly'):'Free trial';b.append(t,s);
+ [['Dashboard',()=>$('#mydb').click()],['Learn',()=>{leaveDash();goLearn();scrollTo(0,0)}],['Courses',()=>coursesModal(false)],['My courses',()=>coursesModal(true)],['Language',()=>$('#lang').click()],...(plan!=='pro'?[['Upgrade to Pro',pay]]:[]),['-'],['Log out',()=>$('#lo').click()]].forEach(([x,f])=>{if(x==='-'){const d=document.createElement('div');d.className='sep';b.append(d);return}const e=document.createElement('button');e.textContent=x;e.onclick=()=>{closeDr();f()};b.append(e)});
+ $('#dr').hidden=false;$('#mn').setAttribute('aria-expanded','true');b.querySelector('button').focus()};
+$('#dr').onclick=e=>{if(e.target===$('#dr'))closeDr()};
+const taught=new Set();
+function auto(){const l=lessons[cur],k=dk(cur);if(l&&l.ai&&!taught.has(k)){taught.add(k);ask('Teach me the lesson "'+l.t+'" from the course "'+courses[ci].n+'" in under 120 words using simple words and short sentences: a one-line idea, then one small hands-on exercise I can practice in the simulated Linux machine (the command tools lists the simulated security tools). Finish by telling me to press Continue for the next part.',true,true)}}
+function pay(){$('#pw').hidden=false;$('#buy').focus()}
+function setTerm(t){term=t;document.querySelectorAll('#terms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#pr').innerHTML=t==='month'?'$'+S.pm+'<small> / month</small>':'$'+S.py+'<small> / year</small>';$('#sv').textContent=t==='year'?'Save '+Math.round((1-S.py/(S.pm*12))*100)+'% compared with paying monthly ($'+S.pm*12+' a year).':'';$('#buy').textContent='Upgrade to Pro: '+(t==='month'?'Monthly':'Yearly')}
+document.querySelectorAll('#terms button').forEach(b=>b.onclick=()=>setTerm(b.dataset.t));
+$('#later').onclick=()=>{$('#pw').hidden=true};
+$('#buy').onclick=()=>{if(!OWNER){$('#sv').textContent='Payments are not open yet. Please contact the site owner to unlock Pro.';return}plan='pro';pterm=term;saveP();$('#pw').hidden=true;badge();show()};
+if(ss&&users[ss])enter(ss);else{lessons=courses[0].l;show()}
+if(!isEn())xt=setTimeout(xlate,300);
+new MutationObserver(()=>{if(isEn()||xdead)return;if(xbusy){pend=true;return}clearTimeout(xt);xt=setTimeout(xlate,400)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+</script>
+</body>
+</html>
